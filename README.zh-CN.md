@@ -114,3 +114,7 @@ blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-m
 图集支持 1024、2048 和 4096 三种分辨率。加上 `--skip-render` 可跳过预览图渲染。外部 PBR 贴图、做旧和表面凹凸效果的制作方法请参阅[材质指南](prop-maker/references/materials.md)。
 
 使用 [Unity URP](prop-maker/references/unity.md) 时，将[导入工具](prop-maker/assets/Editor/PropMakerImporter.cs)复制到 `Assets/Editor`。选择 **Tools → Prop Maker → Import Folder...**，再选中包含 `Manifest.json` 的文件夹。布局预制体会出现在 `Assets/PropMaker/<slug>/Layouts`。请在自己的场景中设置游戏逻辑、碰撞体和摆放位置。
+
+## 许可证
+
+[MIT 许可证](LICENSE) · Copyright (c) 2026 Zoro1202

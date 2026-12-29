@@ -114,3 +114,7 @@ blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-m
 アトラスのサイズは 1024、2048、4096 から選べます。プレビューのレンダリングを省く場合は `--skip-render` を付けます。外部 PBR マップの利用方法、ウェザリング、表面の凹凸については[マテリアルガイド](prop-maker/references/materials.md)をご覧ください。
 
 [Unity URP](prop-maker/references/unity.md) を使う場合は、[インポーター](prop-maker/assets/Editor/PropMakerImporter.cs)を `Assets/Editor` にコピーします。**Tools → Prop Maker → Import Folder...** を選び、`Manifest.json` が入っているフォルダーを指定します。配置例のプレハブは `Assets/PropMaker/<slug>/Layouts` に作成されます。ゲーム内の動作、コライダー、配置はご自身のシーンで設定してください。
+
+## ライセンス
+
+[MIT ライセンス](LICENSE) · Copyright (c) 2026 Zoro1202

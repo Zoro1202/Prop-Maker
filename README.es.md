@@ -114,3 +114,7 @@ blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-m
 Los tamaños de atlas admitidos son 1024, 2048 y 4096. Añade `--skip-render` para omitir los renders de vista previa. Consulta la [guía de materiales](prop-maker/references/materials.md) para trabajar con mapas PBR externos, desgaste y relieve.
 
 Para usar [Unity URP](prop-maker/references/unity.md), copia el [importador](prop-maker/assets/Editor/PropMakerImporter.cs) en `Assets/Editor`. Elige **Tools → Prop Maker → Import Folder...** y selecciona la carpeta que contiene `Manifest.json`. Los prefabs de la escena aparecen en `Assets/PropMaker/<slug>/Layouts`. Configura el comportamiento de los objetos, los colliders y la ubicación de cada elemento en tu propia escena.
+
+## Licencia
+
+[Licencia MIT](LICENSE) · Copyright (c) 2026 Zoro1202

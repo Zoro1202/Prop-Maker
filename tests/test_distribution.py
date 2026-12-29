@@ -18,6 +18,15 @@ def install(project, *targets):
 
 
 class DistributionTests(unittest.TestCase):
+    def test_license_travels_with_the_skill(self):
+        notice = (ROOT/"LICENSE").read_bytes()
+        self.assertTrue(notice.startswith(b"MIT License\n"))
+        self.assertEqual((SKILL/"LICENSE").read_bytes(), notice)
+        with ZipFile(ARCHIVE) as archive:
+            self.assertEqual(archive.read("prop-maker/LICENSE"), notice)
+            header = archive.read("prop-maker/SKILL.md").decode("utf-8").split("---\n", 2)[1]
+            self.assertIn("license: MIT", header.splitlines())
+
     def test_archive_is_one_current_runnable_skill(self):
         sources = {p.relative_to(ROOT).as_posix(): p.read_bytes() for p in SKILL.rglob("*")
                    if p.is_file() and "__pycache__" not in p.parts and not p.name.startswith(".")}
@@ -50,6 +59,7 @@ class DistributionTests(unittest.TestCase):
             for name in (".claude",".agents",".github",".cursor"):
                 path = folder/name/"skills/prop-maker"
                 self.assertEqual((path/"SKILL.md").read_bytes(), (SKILL/"SKILL.md").read_bytes())
+                self.assertEqual((path/"LICENSE").read_bytes(), (ROOT/"LICENSE").read_bytes())
                 self.assertTrue((path/"scripts/draft_obj.py").is_file())
             self.assertEqual(install(folder,*targets).returncode, 0)
             entry = folder/".claude/skills/prop-maker/SKILL.md"

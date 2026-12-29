@@ -1,5 +1,6 @@
 ---
 name: prop-maker
+license: MIT
 description: Create and optimize 3D game props and modular sets. Use for Blender modeling, hard-surface edge loops, connected meshes, OBJ drafts, PBR atlases, weathering, FBX or GLB export and Unity URP prefabs. 게임 프랍 제작과 메시 최적화. ゲーム小物の3Dモデリング。游戏道具建模。Modelado de objetos 3D para videojuegos.
 ---
 

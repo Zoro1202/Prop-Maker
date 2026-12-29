@@ -114,3 +114,7 @@ blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-m
 아틀라스는 1024, 2048, 4096 해상도를 지원합니다. `--skip-render`를 붙이면 미리보기 렌더를 생략합니다. 외부 PBR 맵과 웨더링, 표면 요철은 [재질 가이드](prop-maker/references/materials.md)에서 확인하세요.
 
 [Unity URP](prop-maker/references/unity.md)에서는 [임포터](prop-maker/assets/Editor/PropMakerImporter.cs)를 `Assets/Editor`에 복사합니다. **Tools → Prop Maker → Import Folder...** 메뉴에서 `Manifest.json`이 들어 있는 폴더를 선택합니다. 배치 프리팹은 `Assets/PropMaker/<slug>/Layouts`에 생성됩니다. 게임 동작과 충돌체, 실제 씬 배치는 프로젝트에서 설정합니다.
+
+## 라이선스
+
+[MIT 라이선스](LICENSE) · Copyright (c) 2026 Zoro1202
