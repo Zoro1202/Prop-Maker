@@ -1,4 +1,4 @@
-"""Run under Blender 4.5 with -- PATH_TO_PRINTSHOP_OUTPUT. Read-only."""
+"""Run under Blender 4.5+ with -- PATH_TO_PRINTSHOP_OUTPUT. Read-only."""
 import json
 from pathlib import Path
 import shutil

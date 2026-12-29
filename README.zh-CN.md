@@ -56,7 +56,7 @@ Prop-Maker 是一项用于在 Blender 中制作可编辑游戏道具的[智能�
 | 运行环境 | 功能 |
 |---|---|
 | Python 3.10+ | 验证尺寸和网格连通性，或导出可编辑的 OBJ 模型并用 MTL 保存基本颜色。草模会保留原始面和各部件装配后的位置。 |
-| Blender 4.5 LTS | 展开 UV、检查面相交、烘焙 PBR 贴图并导出完整套件。Blender 自带 Python 和 NumPy。 |
+| Blender 4.5 LTS / 5.2 LTS / 5.3 | 展开 UV、检查面相交、烘焙 PBR 贴图并导出完整套件。Blender 自带 Python 和 NumPy。 |
 | Unity 6 + URP | 可按需生成引用已导出 FBX 和材质的预制体。 |
 
 ```sh

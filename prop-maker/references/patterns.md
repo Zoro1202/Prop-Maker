@@ -11,7 +11,7 @@ Use the outline and the intended motion to choose a construction. Measure the ne
 | A flat flange between two section densities | `transition_2to1` | Join N corners to 2N existing vertices. [Case to barrel](../assets/flat_six.py) |
 | Raised cooling fins or ribs | `fin_stack` | Extend one open section and return the matching core. [Cylinder bank](../assets/flat_six.py) |
 
-Run `python prop-maker/scripts/patterns.py --show fin_stack` to see the current signature, or read [the implementation](../scripts/patterns.py). Use Python 3.10+ or Blender 4.5. Recipes loaded by `make.py` can directly import `patterns`, `surface`, `geometry` and the bundled examples.
+Run `python prop-maker/scripts/patterns.py --show fin_stack` to see the current signature, or read [the implementation](../scripts/patterns.py). Use Python 3.10+ or Blender 4.5+. Recipes loaded by `make.py` can directly import `patterns`, `surface`, `geometry` and the bundled examples.
 
 ## Compare variants
 

@@ -48,7 +48,7 @@ Compare the [compact flat-six](assets/flat_six.py) with the [air-cooled racing e
 ## Choose an execution path
 
 - Check which tools the **current session** can run. A remote session may have a different filesystem and different software from the user's computer.
-- With Blender 4.5, deliver the full package. Blender includes Python and NumPy. Use the executable's full path if needed.
+- With Blender 4.5 LTS or 5.2+ (tested on 4.5 LTS, 5.2 LTS and 5.3), deliver the full package. Blender includes Python and NumPy. Use the executable's full path if needed.
 - With Python 3.10+ alone, validate the design and export an editable OBJ draft with base colors. Include the recipe and the full Blender command when the user needs the final package. Explain what remains to be baked or verified.
 - If the session can only produce text or files, provide the recipe, dimensions, and exact run commands. Clearly mark unexecuted steps. No specific model provider, API key or MCP server is required.
 
