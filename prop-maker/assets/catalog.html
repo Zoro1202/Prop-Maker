@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="ko">
+<html lang="{{en}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>소품 도감</title>
+<title>{{Prop catalog}}</title>
 <style>
 :root{--ink:#1a2736;--fade:#526579;--line:#d7dfe7;--blue:#2458ae;--page:#f4f6f9;--paper:#fff;--mono:ui-monospace,Consolas,monospace}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--page);color:var(--ink);font:14px/1.52 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.52 system-ui,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
 body:has(dialog[open]){overflow:hidden}
 button,select,input,a{color:inherit;font:inherit;letter-spacing:inherit}
 button,select,a{cursor:pointer;touch-action:manipulation}
@@ -47,15 +47,16 @@ input:focus-visible{outline:none}
 main{padding:21px 0 52px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(184px,14vw,242px),1fr));gap:16px}
 #list.layouts{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}
-.card{border-radius:8px;overflow:hidden;text-align:left;background:var(--paper);box-shadow:0 0 0 1px var(--line);min-width:0}
+.card{display:flex;flex-direction:column;border-radius:8px;overflow:hidden;text-align:left;background:var(--paper);box-shadow:0 0 0 1px var(--line);min-width:0}
 .card:hover{box-shadow:0 0 0 2px var(--blue)}
 .art{background:#e6ecf2;position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .card .art{aspect-ratio:var(--ratio,1.25);width:100%}
 .art img,.art svg{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:contain;pointer-events:none;user-select:none}
 .diagram{background-color:#eaf0f6;background-image:linear-gradient(#547aa912 1px,transparent 1px),linear-gradient(90deg,#547aa912 1px,transparent 1px);background-size:22px 22px}
-.diagram:after{content:"치수 도식";position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:600;background:#f9fbffdf;color:#435f82;border-radius:4px;padding:2px 6px}
+.diagram:after{content:"{{Dimension diagram}}";position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:600;background:#f9fbffdf;color:#435f82;border-radius:4px;padding:2px 6px}
 .caption{display:block;padding:12px 13px 13px}
-.caption strong,.caption small,.clip{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.caption strong,.caption small{display:block;overflow-wrap:anywhere}
+.clip{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .caption strong{font-size:15px}
 .caption small{font:12px var(--mono);margin-top:4px;color:var(--fade);letter-spacing:0}
 #empty{padding:11vh 12px;text-align:center;color:var(--fade)}
@@ -135,55 +136,55 @@ summary{font-weight:600;cursor:pointer;color:var(--blue);padding:6px 0;font-size
 <body>
 <header>
   <div class="wrap row">
-    <div><h1 id="title">소품 도감</h1><p id="subtitle"></p></div>
+    <div><h1 id="title">{{Prop catalog}}</h1><p id="subtitle"></p></div>
     <button id="files" class="ctrl">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 10V5h7l2 2h9v3M2 10h20l-2 10H4Z"/></svg>파일 모음
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 10V5h7l2 2h9v3M2 10h20l-2 10H4Z"/></svg>{{Project files}}
     </button>
   </div>
 </header>
-<nav aria-label="도감 탐색">
+<nav aria-label="{{Browse the catalog}}">
   <div class="wrap tools">
-    <div class="tabs" role="group" aria-label="자료 구분">
-      <button id="models" class="ctrl">소품 <span class="num" id="modelCount"></span></button>
-      <button id="layouts" class="ctrl">배치 <span class="num" id="layoutCount"></span></button>
+    <div class="tabs" role="group" aria-label="{{Catalog view}}">
+      <button id="models" class="ctrl">{{Props}} <span class="num" id="modelCount"></span></button>
+      <button id="layouts" class="ctrl">{{Layouts}} <span class="num" id="layoutCount"></span></button>
     </div>
-    <select id="groups" aria-label="그룹 선택"></select>
+    <select id="groups" aria-label="{{Filter by group}}"></select>
     <label class="search">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-      <input type="search" id="search" placeholder="이름, ID, 부품 검색" aria-label="이름, ID, 부품 검색" autocomplete="off" spellcheck="false">
+      <input type="search" id="search" placeholder="{{Search by name, ID or part}}" aria-label="{{Search by name, ID or part}}" autocomplete="off" spellcheck="false">
     </label>
   </div>
 </nav>
 <main class="wrap">
   <div id="list"></div>
-  <div id="empty" hidden><p id="message"></p><button id="reset" class="ctrl">전체 소품 보기</button></div>
+  <div id="empty" hidden><p id="message"></p><button id="reset" class="ctrl">{{Show all props}}</button></div>
 </main>
 <dialog id="detail" aria-labelledby="name">
   <div class="split">
     <div class="media">
-      <div id="viewport" aria-label="미리보기. 휠로 확대하고 끌어서 이동합니다."><div class="art" id="frame"></div></div>
+      <div id="viewport" aria-label="{{Preview. Scroll to zoom and drag to pan.}}"><div class="art" id="frame"></div></div>
       <div class="bar">
-        <button class="ctrl" id="prev" title="이전 (←)" aria-label="이전 항목">‹</button>
+        <button class="ctrl" id="prev" title="{{Previous (←)}}" aria-label="{{Previous item}}">‹</button>
         <span id="place"></span>
-        <button class="ctrl" id="next" title="다음 (→)" aria-label="다음 항목">›</button>
+        <button class="ctrl" id="next" title="{{Next (→)}}" aria-label="{{Next item}}">›</button>
         <span class="space"></span>
-        <button class="ctrl" id="minus" aria-label="축소">−</button>
-        <button class="ctrl" id="ratio" title="화면 맞춤 (0)" aria-label="화면 맞춤">100%</button>
-        <button class="ctrl" id="plus" aria-label="확대">+</button>
+        <button class="ctrl" id="minus" aria-label="{{Zoom out}}">−</button>
+        <button class="ctrl" id="ratio" title="{{Fit to view}} (0)" aria-label="{{Fit to view}}">100%</button>
+        <button class="ctrl" id="plus" aria-label="{{Zoom in}}">+</button>
       </div>
     </div>
-    <section class="data" aria-label="제원과 파일">
+    <section class="data" aria-label="{{Specifications and files}}">
       <div class="head row">
         <span class="clip" id="kind"></span>
-        <button class="ctrl" id="back" hidden>← 이전 상세 보기</button>
-        <button class="ctrl" id="close" autofocus aria-label="닫기">×</button>
+        <button class="ctrl" id="back" hidden>← {{Back to previous item}}</button>
+        <button class="ctrl" id="close" autofocus aria-label="{{Close}}">×</button>
       </div>
       <div id="info"><h2 id="name" aria-live="polite"></h2></div>
     </section>
   </div>
 </dialog>
 <dialog id="library" aria-labelledby="fileTitle">
-  <div class="head row"><h2 id="fileTitle">파일 모음</h2><button class="ctrl" id="dismiss" autofocus aria-label="닫기">×</button></div>
+  <div class="head row"><h2 id="fileTitle">{{Project files}}</h2><button class="ctrl" id="dismiss" autofocus aria-label="{{Close}}">×</button></div>
   <div id="bundle"></div>
 </dialog>
 <script type="application/json" id="payload">__CATALOG_DATA__</script>
@@ -193,10 +194,10 @@ const $=id=>document.getElementById(id);
 const data=JSON.parse($("payload").textContent);
 const rows=[...data.models,...data.layouts],index=new Map(rows.map(a=>[a.id,a]));
 const sheets=new Map(data.sheets.map(a=>[a.id,a]));
-const mount=new Map([["ground","지면"],["wall","벽면"],["ceiling","천장"]]);
+const mount=new Map([["ground","{{Ground}}"],["wall","{{Wall}}"],["ceiling","{{Ceiling}}"]]);
 const dialog=$("detail"),library=$("library"),root=$("info"),frame=$("frame"),view=$("viewport");
 const normal=s=>String(s).normalize("NFC").toLowerCase().replace(/[\s_·-]/g,"");
-const num=n=>Number(n).toLocaleString("ko-KR",{maximumFractionDigits:4});
+const num=n=>Number(n).toLocaleString("{{en-US}}",{maximumFractionDigits:4});
 let layouts=false,shown=[],selected=null,sequence=[],scale=1;
 const historyStack=[];
 
@@ -231,7 +232,7 @@ function atlas(target,sheet){
   const dims=Array.isArray(sheet.size)?sheet.size.join(" × "):sheet.size+" × "+sheet.size;
   heading(target,sheet.id+" · "+dims+" px");
   if(sheet.uv){
-    const uv=node("a","UV0 전개도 · 섬 "+num(sheet.islands)+"개 · 면적 "+(100*sheet.coverage).toFixed(1)+"%","file");
+    const uv=node("a","{{UV0 layout}} · {{Islands}} "+num(sheet.islands)+" · {{Coverage}} "+(100*sheet.coverage).toFixed(1)+"%","file");
     uv.href=sheet.uv;uv.target="_blank";uv.rel="noopener";
     target.append(uv);
   }
@@ -241,11 +242,11 @@ function showFiles(){
   const box=$("bundle");
   box.replaceChildren();
   if(data.main.some(Boolean)||data.manifest){
-    heading(box,"전체 소품");files(box,[...data.main,data.manifest]);
+    heading(box,"{{All props}}");files(box,[...data.main,data.manifest]);
   }
-  if(data.shared.some(Boolean)){heading(box,"전체 배치");files(box,data.shared);}
+  if(data.shared.some(Boolean)){heading(box,"{{All layouts}}");files(box,data.shared);}
   for(const sheet of data.sheets) atlas(box,sheet);
-  if(!box.childElementCount) box.append(node("p","연결된 공용 파일이 없습니다."));
+  if(!box.childElementCount) box.append(node("p","{{No shared files are available.}}"));
   library.showModal();library.scrollTop=0;
 }
 
@@ -269,7 +270,7 @@ function bounds(a){
 function prepare(){
   for(const a of data.models){
     a.groups=[a.group];a.related=[];
-    a.words=normal([a.ko,a.id,a.group,a.family,a.mount,mount.get(a.mount),...a.parts].join(" "));
+    a.words=normal([a.label,a.id,a.group,a.family,a.mount,mount.get(a.mount),...a.parts].join(" "));
     a.boxes=[corners({id:a.id,p:[0,0,0],scale:1,yaw:0})];
   }
   for(const a of data.layouts){
@@ -278,7 +279,7 @@ function prepare(){
     for(const ref of refs) a.members.set(ref,(a.members.get(ref)||0)+1);
     for(const ref of a.members.keys()) ref.related.push(a);
     a.groups=[...new Set(refs.map(r=>r.group))];
-    a.words=normal([a.ko,a.id,...refs.map(r=>r.words)].join(" "));
+    a.words=normal([a.label,a.id,...refs.map(r=>r.words)].join(" "));
     a.triangles=refs.reduce((sum,r)=>sum+r.triangles,0);
     a.boxes=a.items.map(corners);
     if(a.boxes.length) bounds(a);
@@ -286,9 +287,9 @@ function prepare(){
 }
 function diagram(target,a){
   target.classList.add("diagram");
-  if(!a.boxes.length){target.replaceChildren(node("span","빈 배치"));return;}
+  if(!a.boxes.length){target.replaceChildren(node("span","{{Empty layout}}"));return;}
   const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
-  svg.setAttribute("role","img");svg.setAttribute("aria-label",a.ko+" 크기 도식");
+  svg.setAttribute("role","img");svg.setAttribute("aria-label",a.label+" · {{Dimension diagram}}");
   const polygons=[],faces=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
   let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
   for(const box of a.boxes){
@@ -317,17 +318,17 @@ function image(target,a,small){
   target.classList.remove("diagram");
   if(!a.image){diagram(target,a);return;}
   const img=node("img");
-  img.alt=small?"":a.ko;img.loading=small?"lazy":"eager";img.decoding="async";
+  img.alt=small?"":a.label;img.loading=small?"lazy":"eager";img.decoding="async";
   img.onerror=()=>{if(img.parentElement===target) diagram(target,a);};
   target.replaceChildren(img);
   img.src=a.image;
 }
 function card(a){
   const button=node("button",null,"card"),preview=node("span",null,"art");
-  button.title=a.ko+" · "+a.id;button.setAttribute("aria-haspopup","dialog");
+  button.title=a.label+" · "+a.id;button.setAttribute("aria-haspopup","dialog");
   image(preview,a,true);
   const caption=node("span",null,"caption");
-  caption.append(node("strong",a.ko),node("small",a.id+" · "+(a.items?a.items.length+"개":a.group)));
+  caption.append(node("strong",a.label),node("small",a.id+" · "+(a.items?"{{Items}} "+num(a.items.length):a.group)));
   button.append(preview,caption);button.onclick=()=>showItem(a,shown);
   return button;
 }
@@ -336,14 +337,14 @@ function display(){
   const matches=a=>(!group||a.groups.includes(group))&&a.words.includes(query);
   const models=data.models.filter(matches),sets=data.layouts.filter(matches);
   shown=layouts?sets:models;
-  $("modelCount").textContent=models.length;$("layoutCount").textContent=sets.length;
+  $("modelCount").textContent=num(models.length);$("layoutCount").textContent=num(sets.length);
   $("models").setAttribute("aria-pressed",String(!layouts));
   $("layouts").setAttribute("aria-pressed",String(layouts));
   $("list").classList.toggle("layouts",layouts);
   $("list").style.setProperty("--ratio",Math.min(2,Math.max(.8,data.ratios[layouts?1:0])));
   $("list").replaceChildren(...shown.map(card));
   $("empty").hidden=!!shown.length;
-  $("message").textContent=rows.length?"일치하는 항목이 없습니다.":"등록된 소품이 없습니다.";
+  $("message").textContent=rows.length?"{{No matching items.}}":"{{This catalog has no props.}}";
   $("reset").hidden=!rows.length;
   window.scrollTo(0,0);
 }
@@ -352,7 +353,7 @@ function related(label,items,counts){
   heading(root,label);
   for(const a of items){
     const btn=node("button",null,"linked");
-    btn.append(node("span",a.ko),node("small","× "+counts(a)+"  ›"));
+    btn.append(node("span",a.label),node("small","× "+num(counts(a))+"  ›"));
     btn.onclick=()=>{
       historyStack.push({item:selected,rows:sequence,y:root.scrollTop});
       showItem(a,items);
@@ -362,21 +363,21 @@ function related(label,items,counts){
 }
 function positions(a){
   const box=node("details"),scroll=node("div",null,"coords");
-  box.append(node("summary","위치 · 회전 · 배율"));
+  box.append(node("summary","{{Position · Rotation · Scale}}"));
   scroll.tabIndex=0;
-  scroll.append(table(["ID","X","Y","Z","회전 Y","배율"],a.items.map(i=>
+  scroll.append(table(["ID","X","Y","Z","{{Y rotation}}","{{Scale}}"],a.items.map(i=>
     [i.id,...i.p.map(num),num(i.yaw)+"°",num(i.scale)+"×"])));
   box.append(scroll);root.append(box);
 }
 function meshInfo(a){
   const parts=a.parts.filter(p=>a.topology && Object.hasOwn(a.topology,p));
   if(parts.length){
-    heading(root,"부품별 메시 구조");
+    heading(root,"{{Mesh topology by part}}");
     const scroll=node("div",null,"coords topology");
     scroll.tabIndex=0;
     const exported=parts.every(p=>Number.isInteger(a.topology[p].glbVertices));
-    const headers=["부품","닫힌 셸","열린 패치","삼각형","원본 정점"];
-    if(exported) headers.push("GLB 정점");
+    const headers=["{{Part}}","{{Closed shells}}","{{Open patches}}","{{Triangles}}","{{Source vertices}}"];
+    if(exported) headers.push("{{GLB vertices}}");
     const grid=table(headers,parts.map(p=>{
       const t=a.topology[p];
       const cells=[p,num(t.shells),num(t.patches),num(t.triangles),num(t.vertices)];
@@ -385,74 +386,74 @@ function meshInfo(a){
     }));
     parts.forEach((p,i)=>{
       const source=a.topology[p].sharedWith;
-      if(source) grid.rows[i+1].cells[0].append(node("small",source+" 메시 공유"));
+      if(source) grid.rows[i+1].cells[0].append(node("small","{{Shares mesh with}} "+source));
       const t=a.topology[p];
       if(t.joint){
-        const motion={rotate:"회전축",slide:"이동축",ball:"볼 조인트"}[t.joint.type];
+        const motion={rotate:"{{Rotation axis}}",slide:"{{Slide axis}}",ball:"{{Ball joint}}"}[t.joint.type];
         const axis=t.joint.axis?" ("+t.joint.axis.map(num).join(", ")+")":"";
         if(motion) grid.rows[i+1].cells[0].append(node("small",motion+axis));
       }
-      if(!source && t.uvIslands) grid.rows[i+1].cells[0].append(node("small","UV 섬 "+num(t.uvIslands)+"개 · 심 모서리 "+num(t.seamEdges)+"개"));
+      if(!source && t.uvIslands) grid.rows[i+1].cells[0].append(node("small","{{UV islands}} "+num(t.uvIslands)+" · {{Seam edges}} "+num(t.seamEdges)));
     });
     scroll.append(grid);root.append(scroll);
     if(exported){
-      let note="UV 심과 노멀 경계에서 정점이 나뉠 수 있습니다.";
-      if(parts.some(p=>a.topology[p].sharedWith)) note+=" 상단 원본 정점 수는 배치한 부품의 합계입니다. 공유 메시는 GLB에 한 번만 저장됩니다.";
+      let note="{{Vertices can split at UV seams and sharp edges.}}";
+      if(parts.some(p=>a.topology[p].sharedWith)) note+=" {{The source vertex count includes every instance. The GLB stores each shared mesh once.}}";
       root.append(node("p",note,"note"));
     }
     if(parts.some(p=>a.topology[p].shells>1)){
-      root.append(node("p","연속된 표면이 여러 셸로 나뉘면 연결부의 틈과 겹친 면을 확인하세요.","note"));
+      root.append(node("p","{{If a continuous surface splits into several shells, check for gaps or overlapping faces at the joins.}}","note"));
     }
   }
   if(a.normalDetails?.length){
     const tiles=node("div",null,"relief");
-    tiles.append(node("span","노멀 맵으로 요철을 표현한 타일"));
+    tiles.append(node("span","{{Tiles with normal map detail}}"));
     for(const tile of a.normalDetails) tiles.append(node("code",tile));
     root.append(tiles);
   }
 }
 function showItem(a,items,y=0){
   selected=a;sequence=items;
-  $("place").textContent=(items.indexOf(a)+1)+" / "+items.length;
+  $("place").textContent=num(items.indexOf(a)+1)+" / "+num(items.length);
   $("prev").disabled=$("next").disabled=items.length<2;
-  $("kind").textContent=a.items?"배치":a.group;
+  $("kind").textContent=a.items?"{{Layout}}":a.group;
   $("kind").hidden=!!historyStack.length;$("back").hidden=!historyStack.length;
-  const title=$("name");title.textContent=a.ko;
+  const title=$("name");title.textContent=a.label;
   root.replaceChildren(title,node("p",a.id,"id"));
   const stats=node("dl",null,"metrics");
-  const metrics=a.items?[["소품 종류",num(a.members.size)],["배치 수",num(a.items.length)],["삼각형 합계",num(a.triangles)]]:
-    [["삼각형",num(a.triangles)],["원본 정점",num(a.vertices)],["부품",num(a.parts.length)],["설치",mount.get(a.mount)||a.mount]];
+  const metrics=a.items?[["{{Distinct props}}",num(a.members.size)],["{{Instances}}",num(a.items.length)],["{{Total triangles}}",num(a.triangles)]]:
+    [["{{Triangles}}",num(a.triangles)],["{{Source vertices}}",num(a.vertices)],["{{Parts}}",num(a.parts.length)],["{{Mount}}",mount.get(a.mount)||a.mount]];
   for(const [key,value] of metrics){
     const pair=node("div");pair.append(node("dt",key),node("dd",value));stats.append(pair);
   }
   root.append(stats);
   if(a.size){
-    heading(root,"축별 규격 · m");
-    root.append(table(["축","크기","최소","최대"],["X","Y","Z"].map((key,i)=>
+    heading(root,"{{Dimensions by axis · m}}");
+    root.append(table(["{{Axis}}","{{Size}}","{{Min}}","{{Max}}"],["X","Y","Z"].map((key,i)=>
       [key,num(a.size[i]),num(a.min[i]),num(a.max[i])])));
-    root.append(node("p",a.items?"배치 범위는 각 소품의 경계 상자로 추산합니다. 위치 단위는 m입니다.":
-         "로컬 원점 기준 · X 좌우, Y 높이, Z 깊이","note"));
+    root.append(node("p",a.items?"{{Layout bounds are estimated from each prop’s bounding box. Positions are in meters.}}":
+         "{{Measured from the local origin. X is width, Y is height and Z is depth.}}","note"));
   }
   if(a.items){
-    related("배치 구성품",[...a.members.keys()],t=>a.members.get(t));
+    related("{{Props in this layout}}",[...a.members.keys()],t=>a.members.get(t));
     if(a.items.length) positions(a);
   }else if(a.parts.length>1 && a.parts.every(p=>Array.isArray(a.pivots?.[p]))){
     const box=node("details"),scroll=node("div",null,"coords");
-    box.append(node("summary","부품별 피벗 · m"));
+    box.append(node("summary","{{Part pivots · m}}"));
     scroll.tabIndex=0;
-    scroll.append(table(["부품","X","Y","Z"],a.parts.map(p=>[p,...a.pivots[p].map(num)])));
+    scroll.append(table(["{{Part}}","X","Y","Z"],a.parts.map(p=>[p,...a.pivots[p].map(num)])));
     box.append(scroll);root.append(box);
   }else if(a.parts.length && !a.topology){
     const box=node("details"),list=node("ul",null,"parts");
     for(const part of a.parts) list.append(node("li",part));
-    box.append(node("summary","부품 목록"),list);root.append(box);
+    box.append(node("summary","{{Part list}}"),list);root.append(box);
   }
   if(!a.items) meshInfo(a);
   const paths=[a.image,a.fbx,...(a.items?data.shared:data.main)];
-  if(paths.some(Boolean)){heading(root,"파일");files(root,paths);}
+  if(paths.some(Boolean)){heading(root,"{{Files}}");files(root,paths);}
   if(!a.items){
     atlas(root,sheets.get(a.family));
-    related("사용된 배치",a.related,t=>t.members.get(a));
+    related("{{Used in layouts}}",a.related,t=>t.members.get(a));
   }
   if(!dialog.open) dialog.showModal();
   root.scrollTop=y;
@@ -540,13 +541,13 @@ document.addEventListener("keydown",e=>{
 });
 
 prepare();
-document.title=data.title+" · 소품 도감";
+document.title=data.title+" · {{Prop catalog}}";
 $("title").textContent=data.title;
-$("subtitle").textContent="소품 "+data.models.length+"개  ·  배치 "+data.layouts.length+"개  ·  아틀라스 "+data.sheets.length+"개";
+$("subtitle").textContent="{{Props}} "+num(data.models.length)+"  ·  {{Layouts}} "+num(data.layouts.length)+"  ·  {{Atlases}} "+num(data.sheets.length);
 $("layouts").hidden=!data.layouts.length;
 const groups=new Set(data.models.map(a=>a.group));
 for(const group of ["",...groups]){
-  const option=node("option",group||"전체 그룹");option.value=group;
+  const option=node("option",group||"{{All groups}}");option.value=group;
   $("groups").append(option);
 }
 $("groups").hidden=groups.size<2;

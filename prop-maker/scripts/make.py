@@ -24,6 +24,7 @@ def options():
     parser.add_argument("--seed", type=int, default=47)
     parser.add_argument("--samples", type=int, default=10)
     parser.add_argument("--skip-render", action="store_true")
+    parser.add_argument("--lang", choices=("en", "ko"), default="en", help="Offline catalog language")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--validate-only", action="store_true")
     mode.add_argument("--draft-obj", action="store_true",
@@ -436,7 +437,7 @@ def build(args):
                        temp / "Previews" / (row["id"]+".png"), args.samples)
         (temp / "Manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False)+"\n", encoding="utf-8")
-        catalog.write(temp, manifest)
+        catalog.write(temp, manifest, language=args.lang)
 
 
 if __name__ == "__main__":

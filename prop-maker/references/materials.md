@@ -1,10 +1,10 @@
-# 재질 팔레트와 PBR 아틀라스
+# Material palettes and PBR atlases
 
-같은 재질을 쓰는 프랍을 한 패밀리로 묶습니다. 각 표면에 짧은 고유 이름을 붙이고, 메시에서 지정한 표면 이름과 팔레트의 키를 일치시킵니다. 팔레트 타일은 색과 요철을 만드는 원본입니다. `Kit(..., unwrap=True)`에서는 이 원본을 각 메시의 심을 따라 전개한 UV0에 옮겨 담습니다.
+Group props that share materials into a family. Give each surface a short, unique name and use the same name on the mesh and as the palette key. Palette tiles supply the source color and relief. With `Kit(..., unwrap=True)`, the build unwraps each mesh along its seams and transfers the tile data to UV0.
 
-## 기본 사용법
+## Bake a palette
 
-Blender 4.5에 포함된 Python과 NumPy를 사용합니다. 아래 예제는 `scripts`가 Python 모듈 검색 경로에 들어 있는 상태에서 실행합니다. 절차적 재질에는 별도 원본 이미지가 필요하지 않습니다.
+Use the Python and NumPy bundled with Blender 4.5. The examples assume that `scripts` is on the Python module search path. Procedural materials require no source images.
 
 ```python
 from pathlib import Path
@@ -20,39 +20,39 @@ size = 2048
 rects = atlas.bake("Workshop", palette, Path("out"), size=size, seed=37)
 ```
 
-`out/Textures`에 `Workshop_BaseColor.png`, `Workshop_Normal.png`, `Workshop_ORM.png`, `Workshop_Mask.png`가 생깁니다. 같은 패밀리 이름과 폴더로 다시 실행하면 네 파일을 교체합니다. 서로 다른 결과를 보관하려면 패밀리 이름이나 출력 폴더를 바꿉니다.
+This writes `Workshop_BaseColor.png`, `Workshop_Normal.png`, `Workshop_ORM.png` and `Workshop_Mask.png` to `out/Textures`. Running the bake again with the same family name and output folder replaces all four files. Change the family name or output folder to keep multiple versions.
 
-## 표면과 기본값
+## Surfaces and defaults
 
-`color`는 필수이며 sRGB 기준의 여섯 자리 `#RRGGBB` 문자열입니다. `kind`를 생략하면 `paint`를 사용합니다. 표의 수치는 해당 값을 직접 지정하지 않았을 때 적용합니다.
+Every entry needs a `color`, a six-digit sRGB string in `#RRGGBB` format. The default `kind` is `paint`. The following values apply to any fields you omit.
 
-| kind | 무늬 | metal | rough | wear |
+| kind | Surface pattern | metal | rough | wear |
 | --- | --- | ---: | ---: | ---: |
-| `paint` | 미세한 도막 요철과 군데군데 드러난 밑칠 | 0.04 | 0.45 | 0.13 |
-| `metal` | U 방향으로 연마한 결, 부분적인 산화 흔적 | 0.92 | 0.34 | 0.11 |
-| `wood` | U 방향 나뭇결과 옹이 | 0 | 0.61 | 0.10 |
-| `rubber` | 무광 표면의 작은 기공 | 0 | 0.76 | 0.06 |
-| `stone` | 입자와 광물 반점, 가는 균열 | 0 | 0.82 | 0.10 |
-| `glass` | 약한 얼룩과 잔흠집 | 0 | 0.13 | 0.02 |
-| `fabric` | 가로실과 세로실이 교차하는 직조 무늬 | 0 | 0.81 | 0.07 |
-| `leaf` | V 방향의 중심 잎맥과 양옆의 곁맥 | 0 | 0.49 | 0.05 |
-| `plastic` | 사출 표면의 고운 요철 | 0 | 0.39 | 0.07 |
+| `paint` | Fine paint texture with patches of exposed primer | 0.04 | 0.45 | 0.13 |
+| `metal` | Brushed grain along U with spots of oxidation | 0.92 | 0.34 | 0.11 |
+| `wood` | Wood grain along U with knots | 0 | 0.61 | 0.10 |
+| `rubber` | Small pores in a matte surface | 0 | 0.76 | 0.06 |
+| `stone` | Grains, mineral flecks and hairline cracks | 0 | 0.82 | 0.10 |
+| `glass` | Faint smudges and fine scratches | 0 | 0.13 | 0.02 |
+| `fabric` | Interwoven warp and weft threads | 0 | 0.81 | 0.07 |
+| `leaf` | A central vein along V with branches on both sides | 0 | 0.49 | 0.05 |
+| `plastic` | Fine texture on an injection-moulded surface | 0 | 0.39 | 0.07 |
 
-- `metal`과 `rough`는 0~1 범위에서 기본 금속성과 거칠기를 정합니다. 수치가 클수록 각각 금속성이 강해지고 반사상이 흐려집니다.
-- `wear`는 0~1 범위에서 마모 강도를 정합니다. 0이면 마모 채널이 검게 나오며 고유한 나뭇결이나 직조 무늬는 유지됩니다. 마모는 타일 안에 분포하므로 특정 메시의 모서리나 접촉면을 추적하지 않습니다.
-- `relief`는 0~2 범위에서 노멀의 기울기를 조절하며 기본값은 1입니다. 0이면 평면 노멀 `(128, 128, 255)`가 됩니다. 메시의 실루엣은 그대로입니다.
-- `seed`는 정수입니다. 패밀리 내 표면 이름과 시드가 무늬를 결정합니다. 팔레트 항목을 다시 정렬해도 같은 크기와 입력에서는 결과가 유지됩니다.
+- `metal` and `rough` set the base metallic and roughness values from 0 to 1. Increasing `metal` makes the surface more metallic. Increasing `rough` blurs reflections.
+- `wear` sets the strength of wear from 0 to 1. At 0, the wear channel is black and underlying patterns such as wood grain and fabric weave remain visible. Wear follows the tile pattern independently of the mesh's edges and contact areas.
+- `relief` scales normal slopes from 0 to 2 and defaults to 1. At 0, a procedural tile has a flat normal of `(128, 128, 255)`. Relief leaves the mesh silhouette unchanged.
+- `seed` is an integer. The seed and each surface name determine the procedural pattern. Reordering palette entries preserves the result at the same resolution with the same inputs.
 
-## 전용 타일과 요철
+## Dedicated tiles and relief
 
-예를 들어 금속판의 평평한 전면에는 매립 나사와 동심원을 넣고, 옆면과 모서리는 기본 도장으로 남길 수 있습니다. 다음 제작 파일은 모서리를 10mm 깎은 너비 600mm, 높이 400mm의 판을 만듭니다. 전면의 실제 너비는 580mm, 높이는 380mm입니다.
+Use a dedicated tile for details such as flush screws and concentric rings on the flat front of a metal plate. Keep the base paint on the sides and bevels. This recipe makes a plate 600 mm wide and 400 mm high with a 10 mm chamfer. The flat front measures 580 mm by 380 mm.
 
 ```python
 from geometry import Kit
 
 
 def build():
-    kit = Kit("panel", "도장 패널", unwrap=True)
+    kit = Kit("panel", "Painted panel", unwrap=True)
     paint = dict(kind="paint", color="#235269", rough=.44)
     face = dict(paint, span=(.58,.38), details=[
         dict(kind="screw", center=(-.25,.15), radius=.018, height=.002,
@@ -62,45 +62,45 @@ def build():
              bevel=.003, height=.0007, color="#EAE6C9"),
     ])
     kit.palette("Panel", {"paint": paint, "face": face})
-    p = kit.prop("Plaque", "금속판", "Panel", mount="wall")
+    p = kit.prop("Plaque", "Metal plate", "Panel", mount="wall")
     p.box((0,.20,-.02), (.60,.40,.04), "paint", b=.01, face_mats={"-Z":"face"})
     return kit
 ```
 
-`span`은 UV 한 칸에 대응하는 실제 너비와 높이입니다. 길이 단위는 미터입니다. `center=(0,0)`은 타일의 중앙이고 +U는 오른쪽, +V는 위쪽입니다. 위치나 크기가 다른 면과 이 타일을 공유하면 같은 요철이 반복되거나 늘어납니다. 원통의 옆면은 `span=(2 * pi * 반지름, 축방향_길이)`, 원형 끝면은 `span=(지름, 지름)`을 기준으로 삼습니다.
+`span` gives the physical width and height of one UV tile in metres. The tile centre is `center=(0,0)`, with +U to the right and +V up. Sharing the tile across faces of different sizes or positions can stretch or repeat the relief. For a cylinder, use `span=(2 * pi * radius, axial_length)` on the side and `span=(diameter, diameter)` on a circular end cap.
 
-| `kind` | 필드 | 효과 |
+| `kind` | Fields | Effect |
 |---|---|---|
-| `line` | `along="u"` 또는 `"v"`, `width`, `offset=0` | 타일을 가로지르는 띠입니다. `along="u"`이면 V 방향의 위치가 `offset`입니다. |
-| `ring` | `radius`, `width`, `center` | 중심선의 반지름과 전체 폭을 적용한 원형 홈이나 돌기입니다. |
-| `screw` | `radius`, `angle=0`, `center` | 매립 나사 머리와 일자 홈입니다. 각도는 U축에서 반시계 방향으로 잰 도 단위입니다. |
-| `strip` | `size=(너비,높이)`, `bevel`, `center` | 모서리가 둥근 직사각형입니다. `bevel`의 기본값은 짧은 변의 15%입니다. |
+| `line` | `along="u"` or `"v"`, `width`, `offset=0` | A band across the tile. With `along="u"`, `offset` sets its position along V. |
+| `ring` | `radius`, `width`, `center` | A circular groove or ridge. Measure the radius to the centreline and specify the full width. |
+| `screw` | `radius`, `angle=0`, `center` | A flush screw head with a straight slot. Measure the angle in degrees anticlockwise from the U axis. |
+| `strip` | `size=(width,height)`, `bevel`, `center` | A rounded rectangle. The default `bevel` is 15% of the shorter side. |
 
-각 항목의 `height`는 필수입니다. 양수는 돌출, 음수는 음각이며 나사 머리에는 양수를 지정합니다. `height=0`인 띠는 색이나 표면 특성만 바꿉니다. 선택 항목인 `color`, `metal`, `rough`를 지정하면 해당 영역의 색, 금속성, 거칠기가 함께 바뀝니다. 겹치는 요철은 높이가 더해지고, 색과 재질은 목록 순으로 적용됩니다.
+Every detail requires a `height`. Positive values raise the surface and negative values cut into it. Screw heads require a positive value. Set `height=0` for a band that changes only color or material properties. The optional `color`, `metal` and `rough` fields change the color, metallic value and roughness in that region. Where details overlap, their heights add together and their color and material changes apply in list order.
 
-픽셀 사이의 실제 거리를 기준으로 기울기를 계산해 기존 노멀에 합칩니다. 예를 들어 너비 580mm인 타일의 사용 영역이 992픽셀이라면 폭 3mm의 홈은 약 5픽셀을 차지합니다. 더 낮은 해상도나 먼 거리의 밉맵에서 선이 사라지면 타일의 크기와 홈의 폭을 다시 조정합니다. 형상의 외곽이나 구멍이 필요한 곳은 [단면으로 만듭니다](authoring.md).
+The baker calculates slopes from the physical distance between pixels and combines them with the existing normals. For example, if the usable width of a 580 mm tile is 992 pixels, a 3 mm groove covers about 5 pixels. If a line disappears at lower resolutions or in distant mip levels, adjust the tile size and groove width. For features that change the silhouette or create a hole, [model the cross-section](authoring.md).
 
-## 심과 UV0
+## Seams and UV0
 
-프랍의 정점은 그대로 유지한 채 심을 따라 UV를 엽니다. Blender에서 각도를 보존하는 방식으로 펼친 뒤 사각 면이 규칙적으로 이어진 띠는 실제 모서리 길이를 기준으로 정렬합니다. 심이 충분하지 않아 겹치거나 뒤집히는 면이 생기면 해당 형상의 심을 수정합니다.
+Unwrapping splits the UVs along seams while keeping the mesh vertices intact. Blender uses a conformal unwrap to preserve angles. The build then straightens regular strips of quads using their physical edge lengths. If too few cuts leave faces overlapping or flipped, revise the seams on the affected geometry.
 
-같은 팔레트를 쓰는 고유 메시들을 한 번에 배치합니다. UV 섬의 평균 배율을 맞추고 회전해 빈 공간을 줄입니다. 같은 메시를 네 번 배치해도 전개도에는 한 번만 들어갑니다. `UV/<패밀리>.svg`에서 색으로 모델을 구분하며 `Manifest.json`에는 겹침을 제외한 고유 메시 기준의 `uvArea`와 `uvIslands`를 기록합니다.
+The build packs the unique meshes of each family into one atlas. It matches the average scale of the UV islands and rotates them to reduce wasted space. Four instances of the same mesh occupy a single set of islands. In `UV/<family>.svg`, colors identify individual meshes. `Manifest.json` records `uvArea` and `uvIslands` for the non-overlapping layout, counting each unique mesh once.
 
-각 삼각형의 원본 UV에서 색상, 노멀, 마스크 값을 읽어 새 UV로 옮깁니다. 회전한 섬에는 원본과 최종 접선·종법선 사이의 변환을 적용해 노멀 방향을 유지합니다. 주변의 빈 픽셀에 경계색을 확장한 뒤 임시 UV를 제거합니다. 내보낸 모델의 첫 번째 UV 채널이 재질에 사용됩니다. 베이크 이후에는 모델과 텍스처를 한 세트로 교체합니다.
+For each triangle, the baker samples color, normal and mask data at the source UVs and transfers them to the new UVs. On rotated islands, it transforms normals from the source tangent and bitangent basis to the final basis to preserve their direction. The build removes the temporary UV layer and extends the island edges into neighbouring empty pixels. The exported material uses the model's first UV channel. After rebaking, replace the model and textures together.
 
-## 원본 타일과 기존 제작 파일
+## Source tiles and legacy recipes
 
-아래 좌표는 `atlas.bake()`를 직접 사용하거나 `unwrap=False`인 기존 제작 파일을 처리할 때 적용합니다.
+Use the following coordinates when calling `atlas.bake()` directly or working with a legacy recipe that sets `unwrap=False`.
 
-반환값 `rects[name]`은 왼쪽 위가 원점인 픽셀 좌표 `[x, y, w, h]`입니다. `w`와 `h`에는 패딩이 포함되지 않습니다. 표면 이름을 정렬하고 정사각 격자에 앞줄부터 배치합니다. 항목을 추가하거나 이름을 바꾸면 배치가 달라질 수 있으므로 UV도 다시 계산합니다.
+Each returned `rects[name]` is a pixel rectangle `[x, y, w, h]` measured from the top left. The width `w` and height `h` exclude padding. The baker sorts surface names and fills a square grid from left to right, starting with the top row. Adding or renaming a surface can change the grid layout, so recalculate the UVs after either change.
 
-| 전체 해상도 | 타일 각 변의 패딩 |
+| Atlas resolution | Padding on each side of a tile |
 | ---: | ---: |
 | 1024 | 4 px |
 | 2048 | 8 px |
 | 4096 | 16 px |
 
-패딩은 가장자리와 네 모서리의 픽셀을 복제해 채웁니다. 예를 들어 위 예제의 `ash`는 첫 칸을 차지하며, 사용 영역은 `[8, 8, 1008, 1008]`입니다. Blender의 왼쪽 아래 기준 UV를 타일 안쪽 픽셀 중심으로 옮길 때는 다음 식을 사용합니다. 입력 `u, v`는 각각 0~1입니다.
+The padding repeats the edge pixels and all four corner pixels. In the first example, `ash` occupies the first cell and its usable rectangle is `[8, 8, 1008, 1008]`. Use the following formula to map Blender's bottom-left UV coordinates to pixel centres inside the tile. The input coordinates `u, v` each range from 0 to 1.
 
 ```python
 x, y, w, h = rects["ash"]
@@ -108,26 +108,26 @@ U = (x + 0.5 + u * (w - 1)) / size
 V = 1 - (y + 0.5 + (1 - v) * (h - 1)) / size
 ```
 
-가늘고 긴 손잡이나 판재에는 결이 길이 방향을 따르도록 UV를 맞춥니다. 타일을 반복할 때는 셰이더에서 로컬 UV의 소수부를 구한 다음 위 식을 적용합니다. 아틀라스 전체를 반복하면 이웃 타일이 나타납니다.
+For long handles and boards, align the UVs so the grain runs lengthwise. To repeat a tile in a shader, take the fractional part of each local UV coordinate before applying the formula. Repeating the whole atlas exposes neighbouring tiles.
 
-## 출력 채널
+## Output channels
 
-모든 PNG는 채널당 8비트입니다. 색상은 sRGB로 읽고 나머지는 Blender에서 `Non-Color`로 불러옵니다.
+All PNGs use 8 bits per channel. In Blender, read the base color as sRGB and load the other maps as `Non-Color`.
 
-| 파일 끝 이름 | R | G | B | A |
+| File suffix | R | G | B | A |
 | --- | --- | --- | --- | --- |
-| `BaseColor` | 빨강 | 초록 | 파랑 | 없음 |
-| `Normal` | 접선 X | 종법선 Y | 표면 법선 Z | 없음 |
-| `ORM` | 주변광 차폐 | 거칠기 | 금속성 | 없음 |
-| `Mask` | 금속성 | 주변광 차폐 | 마모 | 매끄러움 |
+| `BaseColor` | Red | Green | Blue | None |
+| `Normal` | Tangent X | Bitangent Y | Surface normal Z | None |
+| `ORM` | Ambient occlusion | Roughness | Metallic | None |
+| `Mask` | Metallic | Ambient occlusion | Wear | Smoothness |
 
-`Normal`은 OpenGL 방식의 탄젠트 공간 노멀입니다. Blender에서는 Normal Map 노드의 공간을 Tangent로 설정합니다. DirectX 방식만 받는 도구로 옮길 때는 녹색 채널을 한 번 반전합니다.
+`Normal` uses the OpenGL tangent-space convention. In Blender, set the Normal Map node's space to Tangent. When transferring the map to a tool that requires DirectX normals, invert the green channel once.
 
-`Mask`의 A는 `255 - ORM.G`입니다. Blender의 알파 모드는 `Channel Packed`로 설정합니다. 유리의 투과량, 잎의 외곽 모양, 표면의 불투명도는 필요에 따라 별도 셰이더나 마스크로 지정합니다.
+The alpha channel of `Mask` is `255 - ORM.G`. Set Blender's alpha mode to `Channel Packed`. Use a separate shader or mask as needed for glass transmission, leaf cutouts or surface opacity.
 
-## 외부 PNG 사용
+## External PNGs
 
-TextureCraft 등에서 만든 표면을 사용하려면 색상·OpenGL 노멀·ORM을 같은 방향과 범위로 내보냅니다. `swatch`에 이미지 세 장의 경로를 지정합니다. 마모 맵도 있다면 `mask`를 추가하고 마모 신호를 B에 넣습니다.
+For surfaces from TextureCraft or another tool, export base color, OpenGL normal and ORM maps with matching orientation and coverage. Supply all three image paths in `swatch`. If you have a wear map, add `mask` with wear in the B channel.
 
 ```python
 root = Path("surfaces") / "porcelain"
@@ -143,8 +143,8 @@ palette["insulator"] = {
 rects = atlas.bake("Workshop", palette, Path("out"), size=2048, seed=37)
 ```
 
-파일 이름을 `basecolor.png`, `normal.png`, `orm.png`, 선택적으로 `mask.png`로 맞춘 폴더라면 `"swatch": root`로 줄일 수 있습니다. `make.py`는 제작 파일이 있는 폴더를 기준으로 상대 경로를 해석합니다. `atlas.bake()`를 직접 부를 때는 실행 중인 프로세스의 작업 폴더가 기준입니다.
+If the folder contains `basecolor.png`, `normal.png`, `orm.png` and optionally `mask.png`, you can use the shorthand `"swatch": root`. `make.py` resolves relative paths from the recipe's directory. A direct call to `atlas.bake()` resolves them from the process's working directory.
 
-외부 타일에도 `color`를 지정합니다. 표면은 원본 색상과 재질을 사용합니다. `mask`를 생략하면 `wear` 값을 B에 균일하게 채웁니다. `Mask`의 나머지 채널은 항상 ORM에서 다시 계산합니다. 각 입력은 타일의 사용 영역에 맞춰 늘이거나 줄이며, 해상도가 달라진 노멀은 필터링 후 길이를 1로 맞춥니다. 정확한 픽셀 대응이 필요하면 반환된 `w × h`에 맞춰 원본을 준비합니다.
+External tiles still require `color`. The baker uses the original image colors and material properties. If you omit `mask`, the baker fills B uniformly with the `wear` value. It always derives the remaining `Mask` channels from ORM. Each input scales to the usable area of the tile. After resizing and filtering a normal map, the baker scales each normal back to a length of 1. For exact pixel alignment, prepare the source images at the returned `w × h` dimensions.
 
-외부 표면에 요철이 필요하면 같은 항목에 `span`과 `details`를 추가합니다. 입력 노멀에 요철 기울기를 더하고 방향을 다시 정규화합니다. `relief=0`이면 추가 요철만 꺼지고 원래 노멀은 유지됩니다. 마모 채널은 그대로 보존됩니다.
+To add relief to an external surface, include `span` and `details` in the same palette entry. The baker adds the relief slopes to the input normals and normalizes the result. Setting `relief=0` disables only the added normal detail and preserves the source normals. The wear channel remains unchanged.

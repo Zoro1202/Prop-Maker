@@ -1,112 +1,112 @@
-# 형상과 배치
+# Modeling and placement
 
-## 가동 여부 확인
+## Confirm which parts move
 
-움직일 수 있는 부품이 있는데 사용자가 용도를 정하지 않았다면 **형상을 만들기 전에 먼저 묻고 답을 기다립니다.** 실제 기계에서 움직이는 부품도 게임에서는 고정될 수 있습니다. 사용자가 이미 범위를 정했다면 다시 묻지 않습니다.
+If a prop has plausible moving parts and the user has left their use open, **ask the user and wait for an answer before modeling**. Parts that move on a real machine may be fixed on a game prop. If the user has already specified the motion, use that decision.
 
-> 엔진을 고정된 소품으로 쓸까요, 풀리만 따로 돌릴 수 있게 만들까요, 아니면 회전 애니메이션도 필요하신가요? 다른 부품도 움직여야 한다면 함께 알려 주세요.
+> Should the engine be static, have a pulley you can rotate separately, or include an animation of the pulley spinning? Which other parts, if any, need to move?
 
-고정형은 풀리까지 몸통에 연결합니다. 피벗만 요청받으면 해당 부품만 분리하고, 애니메이션을 요청받으면 동작과 파일 형식을 확인합니다. 기본 제작 파일의 동작 정보는 피벗과 축을 기록합니다. 애니메이션은 별도로 만들어 검수합니다.
+For a static engine, connect the pulley to the body. If the user only wants a pivot, separate just the requested part. For animation, confirm the motion and file format. The standard recipe records pivots and axes as joint metadata. Create and verify any animation separately.
 
-## 레퍼런스와 패턴 선택
+## Match the reference and choose a pattern
 
-참고 사진과 같은 방향에서 무채색 모델을 같은 크기로 맞춥니다. 정면 폭과 높이, 윤곽이 꺾이는 지점, 빈 공간, 앞뒤로 가려지는 순서를 대조합니다. 사진에 보이지 않는 깊이와 뒷면은 추정으로 남깁니다. 참고 사진이 없으면 비율의 일치 여부는 평가에서 제외합니다.
+Match the angle and scale of a clay view to the reference photo. Compare the width and height in front view, breaks in the outline, negative space and the order in which parts obscure one another. Mark unseen depths and rear surfaces as estimates. Without a reference photo, skip the proportional comparison.
 
-[패턴 목록](patterns.md)에서 필요한 경계와 가동 방식이 일치하는 항목을 찾습니다. 제작 파일에서 `from patterns import panel_profile`처럼 불러옵니다. 먼저 한 구간에서 실루엣과 단면을 확인한 뒤 반복합니다. 한 몸체에 여러 패턴을 쓸 때는 같은 `Surface`에 앞 구간이 반환한 정점 번호를 넘깁니다. 모두 닫은 뒤 `s.finish(p)`를 한 번 호출합니다.
+Find a pattern in the [pattern library](patterns.md) that matches the boundary and intended motion. Import it in the recipe with a statement such as `from patterns import panel_profile`. Check the silhouette and cross-section of one feature before repeating it. When combining patterns on a single body, use the same `Surface` and pass the vertex indices returned by each pattern to the next. Once all boundaries are closed, call `s.finish(p)` once.
 
-| 구조 | 선택 기준과 확인할 부분 |
+| Feature | When to use the pattern and what to check |
 |---|---|
-| [아치형 통로](../assets/portal.py) | `ArchedOpening`은 벽 앞뒤를 문 안쪽 면으로 잇습니다. 통로만 필요하면 `leaf_name=None`을 지정합니다. 문짝을 움직일 때는 경첩 위치와 회전 방향을 확인합니다. |
-| [지붕](../assets/canopy.py) | `roof_courses`가 옆에서 보이는 단차를 만듭니다. 기와 사이의 얕은 줄눈은 교대로 어긋나게 노멀 맵에 새깁니다. 깨진 모서리나 실제로 벌어진 틈은 윤곽을 따로 설계합니다. |
-| [창틀](../assets/sash.py)과 [서랍](../assets/printshop_chest.py) | `panel_profile`은 열린 사각 경계를 받아 기존 평면에서 안쪽 또는 바깥쪽으로 단면을 잇습니다. 큰 창틀은 네 모서리에서 UV 심을 나눕니다. 창 예제는 외벽용 불투명 창입니다. |
-| [전선 릴](../assets/printshop_reel.py) | `wound_lead`의 마지막 단면은 드럼의 접선 방향을 따릅니다. 옆에서 가닥 사이의 간격을 확인합니다. |
-| [실린더](../assets/flat_six.py) | `transition_2to1`으로 평면에서 단면 수를 바꾸고 `fin_stack`으로 핀의 뿌리와 끝을 잇습니다. 단면이 열린 상태로 반환되므로 다음 부위까지 이은 뒤 끝을 닫습니다. |
+| [Arched passage](../assets/portal.py) | `ArchedOpening` connects the front and back of the wall through the inner faces of the opening. Set `leaf_name=None` for a passage without a door. For a moving leaf, check the hinge position and swing direction. |
+| [Roof](../assets/canopy.py) | `roof_courses` creates the steps visible from the side. Stagger the shallow joints between tiles in the normal map. Model the outlines of broken corners and open gaps separately. |
+| [Window frame](../assets/sash.py) and [drawer](../assets/printshop_chest.py) | `panel_profile` takes an open rectangular boundary and extends the profile inward or outward from the original plane. Put UV seams at all four corners of a large frame. The window example uses opaque panes for an exterior wall. |
+| [Cable reel](../assets/printshop_reel.py) | The last section of `wound_lead` follows the tangent to the drum. Check the gaps between turns from the side. |
+| [Cylinder](../assets/flat_six.py) | Use `transition_2to1` to change the vertex count on a flat face and `fin_stack` to connect the roots and tips of the fins. Extend the open ring returned by `fin_stack` into the next section before capping the end. |
 
-사각 방열핀은 네 모서리에서 심을 나누고, 다른 단면은 기본적으로 0번 정점 열을 따라 심을 넣습니다. `cuts=(0,)`처럼 직접 지정할 수도 있습니다. 방열핀 5개가 달린 사각 덮개에서 심을 한 줄에서 네 줄로 늘리자 1024픽셀 아틀라스의 UV 사용률이 37.5%에서 79.1%로 높아졌습니다. 원본 정점은 124개로 같았고, GLB에 저장된 정점은 428개에서 488개로 늘었습니다. 다른 비율에서는 전개도와 화면상의 왜곡을 함께 확인합니다.
+By default, rectangular cooling fins have UV seams at all four corners. Other profiles have one seam along rail 0. Set the rails explicitly with an argument such as `cuts=(0,)`. On a rectangular cover with five fins, increasing the seam count from one to four raised UV coverage on a 1024 px atlas from 37.5% to 79.1%. The source mesh kept its 124 vertices, while the GLB vertex count rose from 428 to 488. For different proportions, inspect both the UV layout and distortion on the model.
 
-## 가동부와 단면 설계
+## Plan motion and cross-sections
 
-첫 정점을 찍기 전에 작업 메모나 제작 파일에 **어디가 움직이는지, 어느 면을 열어 어떻게 연결할지, 어떤 루프를 어디서 끝낼지** 적습니다. 기준은 게임에서 서로 다른 움직임이 필요한지입니다. 아래 표는 [공랭식 수평대향 6기통 예제](../assets/flat_six.py)의 설계입니다. 예제의 치수는 외형을 설명하기 위해 정한 값입니다.
+Before placing the first vertex, record **which parts move, which faces to leave open, how to connect the openings and where each loop ends** in your work notes or recipe. Group parts by how they need to move in the game. This plan comes from the [air-cooled flat-six example](../assets/flat_six.py). Its dimensions are illustrative.
 
-| 구간 | 움직임 | 단면과 접합부 |
+| Section | Motion | Cross-sections and connections |
 |---|---|---|
-| 크랭크케이스 | 고정 | Z축을 따라 8각 단면을 잇습니다. 양쪽에 세 곳씩 면을 비워 실린더가 이어질 자리를 만듭니다. |
-| 실린더와 방열핀 | 몸통과 함께 이동 | 사각 개구부의 모서리 4개에서 8개로 늘립니다. 삼각 면은 평평한 플랜지에 두고 이후에는 같은 순서로 사각 면을 잇습니다. |
-| 흡기구와 헤드 | 몸통과 함께 이동 | 헤드 윗면 한 칸을 열고 흡기구 벽을 위로 잇습니다. 입구 턱을 넘어 안쪽 벽까지 돌아옵니다. 반대편은 단면의 진행 방향도 반전합니다. |
-| 풀리 | 고정 | 베어링 끝의 정점 16개를 축과 공유합니다. 벨트 홈의 높이와 깊이가 달라지는 지점만 거쳐 허브 중앙에서 끝을 막습니다. |
+| Crankcase | Fixed | Join eight-sided sections along Z. Leave three faces open on each side for the cylinders. |
+| Cylinders and cooling fins | Move with the body | Expand the four corners of each rectangular opening to eight vertices. Keep the triangles on the flat flange, then carry the same vertex order through the quad strips. |
+| Intakes and heads | Move with the body | Leave one face open on top of the head and extend the intake walls upward. Turn over the lip and back down the inner wall. Reverse the direction of the sweep on the opposite bank. |
+| Pulley | Fixed | Share the 16 vertices at the end of the bearing with the shaft. Add sections only where the belt groove changes in height or depth, then cap the centre of the hub. |
 
-핀을 옆에서 자르면 아래 윤곽이 보입니다. 한 단의 네 모서리는 각각 단면 하나입니다. 바깥쪽으로 나온 폭과 핀 사이의 깊이가 옆모습에 드러나므로 실제 면을 사용합니다.
+A cut along the cylinder axis shows the fin profile below. Each of the four corners of a fin corresponds to one cross-section. Use geometry for the fins because the side view reveals how far they project and how deep the gaps are.
 
 ```text
              6 mm         15 mm
            ┌──────┐               ┌──────┐
            │      │               │      │
-  ─────────┘      └───────────────┘      └─────→ 축
-   뿌리     끝단     다음 핀의 뿌리
+  ─────────┘      └───────────────┘      └─────→ axis
+    root      tip     root of next fin
 ```
 
-첫 핀을 만든 뒤 와이어프레임에서 뿌리 양쪽의 엣지를 따라가 봅니다. 밑면이 남아 있거나 외곽 엣지가 같은 위치를 두 번 지나면 그 구간을 다시 연결합니다. 확인한 단면 열을 반복하고 아래쪽 한 줄만 UV 심으로 엽니다. 덮개의 얕은 홈과 나사는 노멀 맵에 넣습니다.
+After building the first fin, trace the edges on both sides of its root in wireframe. Reconnect that section if a face still spans the base or an outer edge runs over the same line twice. Repeat the verified sequence of sections and mark just one longitudinal UV seam along the underside. Use the normal map for shallow grooves and screws on the cover.
 
-이 예제에서 핀 하나를 연결 선택하면 양쪽 실린더와 케이스, 풀리까지 모두 선택됩니다. 오브젝트를 합쳐도 정점 인덱스가 끊겨 있으면 연결 선택이 멈춥니다. 기구적으로 서로 떨어진 물체는 배치로 구성하고, 분해도가 필요할 때는 요청된 분리 경계를 따릅니다.
+In this example, selecting linked geometry from one fin should select the cylinders on both banks, the case and the pulley. Joining objects leaves breaks in linked selection wherever the surfaces lack shared vertex indices. Arrange physically independent objects as placements. For an exploded view, separate the parts along the boundaries the user specified.
 
-## 규격과 피벗
+## Dimensions and pivots
 
-아래 수치는 [인쇄 공방 예제](../assets/printshop.py)에만 적용됩니다. 모델 공간의 단위는 미터입니다. +X가 오른쪽, +Y가 위쪽, −Z가 앞쪽입니다. 바닥형은 최저점 Y = 0, 벽걸이는 뒷면 Z = 0과 하단 Y = 0, 천장형은 최상단 Y = 0에 맞춥니다.
+The dimensions below apply only to the [print studio example](../assets/printshop.py). Model space uses metres, with +X to the right, +Y up and −Z forward. For floor-standing props, put the lowest point at Y = 0. For wall mounts, set the back to Z = 0 and the bottom to Y = 0. For ceiling mounts, put the highest point at Y = 0.
 
-| 카트의 기준점 | 값 |
+| Cart measurement | Value |
 |---|---|
-| 바퀴의 축 방향 | X축 |
-| 중심 위치 | X = ±0.466, Y = 0.183, Z = ±0.435 |
-| 지름과 축간 거리 | 0.366 m, 0.870 m |
-| 손잡이 중앙 | X = 0, Y = 0.863, Z = −1.194 |
-| 전체 크기 | 너비 1.088 m, 높이 0.896 m, 깊이 1.907 m |
+| Wheel axle direction | X axis |
+| Wheel centres | X = ±0.466, Y = 0.183, Z = ±0.435 |
+| Wheel diameter and wheelbase | 0.366 m and 0.870 m |
+| Handle midpoint | X = 0, Y = 0.863, Z = −1.194 |
+| Overall dimensions | 1.088 m wide, 0.896 m high, 1.907 m deep |
 
-바퀴 지름을 바꾸면 축 높이와 장착부를 함께 조정합니다. 원통 단면의 분할 수에 따라 최저점이 반지름에 못 미칠 수 있으므로, 접지점을 통과하는 각도에 정점이 오게 합니다. 제작 파일에 간단한 치수 단언을 두면 반복 수정에 편리합니다. 양쪽 손잡이의 끝점은 중심선에서 부호만 바꾸어 정의합니다.
+When changing the wheel diameter, adjust the axle height and mounts together. Depending on the number of segments around the wheel, the lowest vertex may fall short of the full radius. Orient the section so a vertex lies at the ground contact point. Add simple dimension assertions to the recipe to catch errors during revisions. Define the two handle endpoints symmetrically by changing only the sign of their offset from the centreline.
 
-## 3D 실루엣과 엣지 루프
+## 3D silhouettes and edge loops
 
-모델을 무채색으로 놓고 노멀 맵과 무늬를 끕니다. 정면에서 보이는 외곽을 먼저 보고, 사선과 측면으로 돌리면서 가려졌던 부분이 어떻게 드러나는지 확인합니다. [전선 릴](../assets/printshop_reel.py)은 정면에서 늘어진 전선과 덮개 사이의 틈이 보이고, 옆에서 보면 드럼 위를 지나는 세 가닥과 그 사이의 골이 구분됩니다.
+Use a neutral gray material and turn off normal maps and surface patterns. Check the outline from the front, then orbit to an oblique view and a side view to inspect previously hidden features. On the [cable reel](../assets/printshop_reel.py), the front view shows a gap between the hanging cable and the cover. The side view reveals three runs of cable over the drum and the channels between them.
 
-1. **단면과 진행 방향을 정합니다.** 전선은 드럼에 감긴 구간에서 커넥터까지 같은 순서의 정점 8개를 이어 갑니다. 한 바퀴에 20개 단면을 배치해 이웃한 감김의 꺾이는 위치를 맞춥니다. 마지막 단면을 공유한 채 접선 방향으로 선을 풀고, 아래로 늘어질수록 수직에 가깝게 만듭니다.
-2. **루프의 시작과 끝을 정합니다.** 이 예제에서는 드럼의 사각 면 세 개가 나란히 놓인 자리를 열면 경계에 엣지 여덟 개가 남습니다. 이 경계와 전선의 첫 단면을 사각 면으로 연결합니다. 곡면에서 흐름을 바꾸면 음영이 눌릴 수 있습니다. 여러 엣지가 모이는 정점은 고정판처럼 평평한 곳에 둡니다.
-3. **불필요한 분할을 줄입니다.** 드럼의 20개 분할을 고정판의 직선 구간까지 연장하면 모서리를 깎은 둘레마다 같은 직선 위에 정점 12개가 더 생깁니다. 원형 경계에서 나온 엣지를 판 전면에서 정리하면 고정판 둘레는 모서리 정점 8개로 유지됩니다.
-4. **겹침을 구분합니다.** 정확히 포개진 면과 중복 엣지를 제거하고 맞닿는 경계는 인덱스를 공유합니다. 화면에서 한 줄처럼 보이는 전선 두 가닥도 옆에서 틈이 드러나면 각각의 단면을 유지합니다. 후보 루프를 녹인 뒤 원래의 윤곽·틈·음영·UV·접합부가 유지되는지 같은 시점과 크기에서 비교합니다.
+1. **Choose the cross-section and sweep direction.** Keep the eight vertices of each cable section in the same order from the winding to the connector. Use 20 sections per turn so adjacent turns bend at matching angles. Reuse the last ring as the cable leaves the drum along the tangent, then bring the loose end closer to vertical as it hangs down.
+2. **Decide where loops begin and end.** In this example, omitting three adjacent quads on the drum leaves an eight-edge boundary. Bridge that boundary to the first cable section with quads. Redirecting edge flow on a curved surface can pinch the shading. Keep poles, where several edges converge, on flat surfaces such as the mounting plate.
+3. **Limit subdivisions.** Carrying all 20 drum segments onto the straight sides of the mounting plate would add 12 redundant vertices along the straight edges of each bevelled perimeter loop. Terminate the extra edges from the circular boundary on the front face of the plate to keep just the eight corner vertices around the perimeter.
+4. **Check apparent overlaps in 3D.** Remove coincident faces and duplicate edges. Share indices along adjoining boundaries. Keep separate sections for two runs of cable that appear as a single line from one angle if the side view reveals a gap. After dissolving a candidate loop, compare the outline, gaps, shading, UVs and connections at the original angle and scale.
 
-### 곡면에서 평면으로 이어지는 구간
+### Transitions from curved to flat surfaces
 
-자동차를 예로 들면 휠 아치의 립, 펜더의 볼륨, 차체의 어깨선은 서로 다른 곡선을 따릅니다. 차체를 앞에서 뒤까지 같은 단면으로 쌓으면 바퀴 주변의 분할이 보닛과 트렁크까지 그대로 이어지기 쉽습니다.
+On a car, the wheel arch lip, fender bulge and shoulder line follow different curves. Sweeping the same section from the front of the body to the rear can carry subdivisions from around the wheels all the way across the hood and trunk.
 
-1. 휠 아치의 안쪽 벽과 바깥 립을 따라 동심으로 루프를 배치합니다. 어깨선과 창 아래를 따라가는 엣지는 옆면에서 먼저 잡습니다.
-2. 아치에서 나온 선을 한 줄씩 따라갑니다. 한 줄이 보닛까지 올라가면 그 구간에서 곡률, 하이라이트, 패널 틈 또는 접합부에 필요한지 확인합니다. 필요한 구간을 벗어난 분할은 폭이 넓고 굴곡이 완만한 면에서 줄입니다. 곡률이 큰 곳에 여러 엣지를 한 점으로 몰지 않습니다.
-3. 문틈이 창틀과 만나는 지점, 펜더와 문 사이의 간격을 측면과 사선에서 확인합니다. 패널의 단차는 경계에 맞추고 표면의 얕은 선은 노멀 맵으로 표현합니다. 가동 여부는 앞서 정한 범위를 따릅니다.
-4. 후보 루프를 녹인 사본과 원본에 같은 각도로 긴 조명을 비춥니다. 윤곽과 반사선, 틈이 유지되면 간단한 쪽을 택합니다. 좁은 사각 면이 많다는 사실만으로 불필요한 엣지라고 판단하지 않습니다.
+1. Run concentric loops along the inner wall and outer lip of the wheel arch. Lay out the edges along the shoulder line and below the windows in side view first.
+2. Trace each edge leaving the arch. If it reaches the hood, check whether it supports curvature, a highlight, a panel gap or a connection there. Reduce the edge count on broad, gently curved surfaces once the extra detail is no longer needed. Avoid converging several edges at a single point in areas of high curvature.
+3. From the side and at an angle, check where the door gap meets the window frame. Inspect the clearance between the fender and the door from both views. Align panel steps with their boundaries and put shallow surface lines in the normal map. Follow the agreed motion plan.
+4. Dissolve the candidate loops on a copy. Light both versions with a long strip light at the same angle. Choose the simpler mesh if it preserves the outline, reflection lines and gaps. A run of narrow quads can still serve a purpose. Check what the edges support before removing them.
 
-## 메시와 노멀 맵의 선택
+## When to use geometry or a normal map
 
-가장 가까운 플레이 시점과 옆모습에서 형상을 판단합니다. 반복 배치할 소품은 화면에 동시에 보일 개수와 재질 비용도 함께 살핍니다.
+Judge each feature from the closest gameplay camera position and from the side. For repeated props, also consider how many copies will be visible at once and how much their materials cost to render.
 
-| 관찰한 특징 | 제작 방법 | 예 |
+| What you see | How to build it | Examples |
 |---|---|---|
-| 외곽선, 열린 공간, 접촉 높이 또는 큰 그림자가 달라집니다. | 정점과 면으로 깊이를 만듭니다. | 덮개의 턱, 손잡이 아래 틈, 바퀴의 접지부 |
-| 각도에 따라 안쪽의 겹침이나 가려지는 순서가 달라져 용도를 드러냅니다. | 보이는 단면과 연결 경로를 메시로 만듭니다. | 전선 릴의 감김, 호스의 휘어진 부분, 감긴 밧줄 |
-| 외곽은 이어지고 재질이나 반지름이 달라집니다. | 단면의 정점과 모서리를 공유하고 각 구간에 타일을 지정합니다. | 고무 그립과 끝띠, 림과 타이어 |
-| 표면을 스치는 빛에서만 높이 차이가 뚜렷합니다. | [전용 노멀 맵 타일](materials.md)에 높이와 폭을 지정합니다. | 얕은 홈, 각인, 눌러 찍은 띠, 매립 나사 |
-| 표면의 색과 반사만 달라집니다. | 색상, 금속성, 거칠기를 조정합니다. | 인쇄, 도색 경계, 손때 |
-| 부품이 따로 움직입니다. | 실제 축을 원점으로 두고 경계를 유지합니다. | 바퀴, 회전식 손잡이, 여닫는 문 |
+| A change in silhouette, negative space, contact height or a major shadow | Use vertices and faces to create depth. | Lip of a cover, gap under a handle, wheel contact with the ground |
+| A change in overlap or occlusion with the viewing angle that reveals how the prop works | Model the visible sections and the path connecting them. | Windings on a cable reel, a bend in a hose, coiled rope |
+| A continuous outline with a change in material or radius | Share section vertices and edges and assign a tile to each region. | Rubber grip and end band, rim and tire |
+| A change in height visible mainly under grazing light | Set the height and width on a [dedicated normal map tile](materials.md). | Shallow groove, engraving, stamped band, flush screw |
+| A change in surface color or reflectivity alone | Adjust base color, metallic and roughness. | Printing, paint boundaries, wear from handling |
+| A part that moves independently | Keep its boundary separate and place its origin on the actual axis of motion. | Wheel, rotary handle, hinged door |
 
-화면에 비치는 크기를 가늠하려면 원근 카메라에서 `픽셀 크기 ≈ 가로지르는 길이 × 화면 세로 픽셀 수 / (2 × 카메라 깊이 × tan(세로 화각 / 2))`를 사용합니다. 가령 세로 1080픽셀, 세로 화각 60도, 깊이 3m에서 화면과 평행한 2mm는 약 0.62픽셀입니다. 같은 거리에서 너비 20mm는 약 6.2픽셀이므로 폭이 넓고 깊이가 얕은 각인은 노멀 맵으로도 읽힐 수 있습니다. 줌, 그림자, 측면에서의 돌출과 텍스처의 실제 해상도를 확인한 뒤 결정합니다.
+For a perspective camera, estimate the projected size with `size in pixels ≈ feature span × viewport height in pixels / (2 × camera-space depth × tan(vertical field of view / 2))`. At a viewport height of 1080 pixels, a vertical field of view of 60° and a depth of 3 m, a 2 mm span parallel to the screen projects to about 0.62 pixels. At the same distance, a width of 20 mm projects to about 6.2 pixels, so a broad, shallow engraving can still read well in a normal map. Check zoom, shadows, protrusion in side view and actual texture resolution before deciding.
 
-## 연결된 단면
+## Connect cross-sections
 
-정적 소품은 **하나의 연결된 닫힌 표면**으로 만듭니다. 오브젝트 하나에 떨어진 셸 여러 개가 들어가면 편집 모드에서 연결 선택이 끊깁니다. 표면이 이어지는 부분은 기존 인덱스를 재사용합니다. 실제 빈 공간은 손잡이 안쪽이나 관통 구멍의 벽까지 이어서 만듭니다.
+Build a static prop as **one connected, closed surface**. If a single object contains several disconnected shells, linked selection in Edit Mode stops at the edge of each shell. Reuse existing vertex indices wherever surfaces meet. To create an actual opening, continue the surface around the inside of the handle or along the inner wall of the through-hole.
 
-1. 회전축이나 중심 경로를 정하고 바깥 윤곽을 따라 단면을 배열합니다. 구간 사이의 겹친 마개와 보이지 않는 내부 면은 제거합니다.
-2. 같은 개수와 순서의 정점을 가진 단면을 연결합니다. 반지름이 달라지는 구간만 새 단면을 추가하고, 두 단면 사이에 재질이 바뀌면 그 경계에서 타일을 교체합니다.
-3. 손잡이나 전선이 나오는 자리에는 면을 남기지 않습니다. `bridge(..., skip=(i,))`로 해당 구간을 열고 둘레 정점을 재사용합니다. [서랍장](../assets/printshop_chest.py)은 손잡이 양끝을 측판의 두 구멍에 연결합니다.
-4. 심은 뒤쪽과 안쪽, 둘레가 꺾이는 곳에 놓습니다. `s.seam(indices, closed=True)`로 뚜껑의 둘레를 자르고 `s.bridge(a,b,mat,cut=0)`으로 관 뒤쪽에 길이 방향의 심을 넣습니다. `cut`은 서로 마주 보는 정점 쌍의 번호입니다. 같은 위치의 정점을 추가하거나 물리적으로 표면을 분리하지 않습니다.
-5. `join_uv=True`는 회전 단면이나 관에서 원본 무늬를 잇는 옵션입니다. 같은 재질 구간의 누적 길이에 따라 V가 이어집니다. `loft`에서는 `continuous=True`와 단면별 단일 재질을 함께 사용합니다. `Kit(..., unwrap=True)`가 최종 UV 배치를 처리합니다.
+1. Choose an axis of revolution or a centreline and arrange sections along the outer profile. Remove overlapping caps and hidden internal faces between sections.
+2. Bridge sections with matching vertex counts and ordering. Add sections only where the radius changes. If the material changes between two sections, switch tiles at the boundary.
+3. Leave out the face where a handle or cable emerges. Open that span with `bridge(..., skip=(i,))` and reuse its boundary vertices. The [drawer chest](../assets/printshop_chest.py) connects the two ends of a handle to two openings in the side panel.
+4. Place seams on backs, inner surfaces and breaks in the profile. Use `s.seam(indices, closed=True)` to cut around the lid and `s.bridge(a,b,mat,cut=0)` to mark a longitudinal seam along the back of a tube. The `cut` value indexes a matching pair of vertices on the two rings. Keep the surface connected and avoid duplicating vertices at the same position.
+5. Set `join_uv=True` to keep the source pattern continuous on a revolved profile or tube. The V coordinate follows the cumulative length of each run of the same material. For `loft`, also set `continuous=True` and use a single material per section. `Kit(..., unwrap=True)` handles the final UV layout.
 
-다음은 외경과 재질이 바뀌는 손잡이입니다. 네 단면을 같은 정점 열로 잇고 양 끝만 막습니다. `p`는 `kit.prop(...)`으로 생성한 소품입니다.
+The handle below changes in both outside diameter and material. Carry the same rails through all four sections and cap only the two ends. Here `p` is a prop created with `kit.prop(...)`.
 
 ```python
 from geometry import Y
@@ -116,11 +116,11 @@ p.pipe([(-.18,.04,0), (-.15,.04,0), (.15,.04,0), (.18,.04,0)],
        n=12, up=Y, join_uv=True)
 ```
 
-재질 목록의 첫 값은 시작 마개, 이후 각 값은 해당 단면에 도달하는 띠에 적용됩니다. 끝 마개에는 마지막 값이 적용됩니다. `up`은 단면을 돌리는 기준 방향입니다. 경로 접선과 나란해질 수 있는 경로에서는 생략해 이전 단면의 방향을 이어갑니다.
+The first material in the list applies to the start cap. Each subsequent value applies to the band leading into that section. The last value also applies to the end cap. The `up` vector sets the orientation of each section. If it could become parallel to the path tangent, omit it so each section follows the orientation of the previous one.
 
-## 새 제작 파일
+## Write a new recipe
 
-내보내기 스크립트가 `geometry`와 `surface` 모듈을 제공하고 `build()`를 호출합니다. 아래 예제는 발판, 기둥과 목재 상판을 하나의 표면으로 이어 만든 진열대입니다.
+The export script makes the `geometry` and `surface` modules available and calls `build()`. This example connects the base, column and wooden top of a display stand into a single surface.
 
 ```python
 from geometry import Kit, place
@@ -128,12 +128,12 @@ from surface import Surface
 
 
 def build():
-    kit = Kit("exhibition", "진열 가구", unwrap=True)
+    kit = Kit("exhibition", "Display furniture", unwrap=True)
     kit.palette("Furniture", {
         "wood": {"kind": "wood", "color": "#A5683E"},
         "steel": {"kind": "metal", "color": "#405461", "rough": 0.48},
     })
-    p = kit.prop("LowStand", "낮은 진열대", "Furniture", "가구")
+    p = kit.prop("LowStand", "Low display stand", "Furniture", "Furniture")
     s = Surface()
     def section(y, x, z):
         return s.loop([(-x,y,-z), (x,y,-z), (x,y,z), (-x,y,z)])
@@ -150,50 +150,50 @@ def build():
     for ring in rings:
         s.seam(ring, closed=True)
     s.finish(p)
-    kit.cluster("Pair", "진열대 두 개", [
+    kit.cluster("Pair", "Pair of display stands", [
         place("LowStand", (-.7, 0, 0)),
         place("LowStand", (.72, 0, -.16), yaw=12),
     ])
     return kit
 ```
 
-- `Kit(slug, title, unwrap=True)`의 slug에는 영문 소문자, 숫자, 하이픈을 사용하며 소문자로 시작합니다. 팔레트·소품·배치 ID는 영문자로 시작하며 영문, 숫자, 밑줄을 사용합니다. 한글은 표시 이름과 그룹에 넣습니다. `unwrap`을 생략하면 심을 따라 UV를 펼칩니다. 기존 타일을 반복해서 쓸 때는 `unwrap=False`를 명시합니다.
-- `s.loop(points)`는 정점 인덱스 목록을 돌려줍니다. `s.face(indices,mat)`는 한 면을, `s.bridge(a,b,mat)`는 같은 개수의 두 단면 사이에 사각 면을 만듭니다. `s.finish(p)`가 빈 부품에 셸 하나를 추가합니다. 완성할 때 모든 모서리는 정확히 두 면에 연결되어야 합니다.
-- `kit.prop(key, label, family, group="Props", mount="ground", view=(.72,.46,-1))`의 family는 팔레트 ID입니다. view는 피사체에서 카메라 방향을 가리킵니다. 천장형은 `mount="ceiling"`과 음수 Y 시선을, 벽걸이는 `mount="wall"`을 사용합니다.
-- 별도 가동부에는 `wheel = p.part("WheelFL", (x,y,z), joint=("rotate", X))`처럼 피벗과 동작을 지정합니다. 직선 운동은 `("slide", axis)`, 볼 조인트는 `"ball"`입니다. 축은 모델 좌표계의 방향이고 정점은 피벗을 기준으로 작성합니다. `p.part("WheelRR", (x,y,z), like=wheel)`은 메시를 공유하고 동작을 상속합니다. 동작 정보는 검수용이며 애니메이션을 만들지는 않습니다.
-- `kit.cluster(key, label, items, view=(.55,.55,-1), mount="ground")`는 모델 ID를 조합합니다. `place(key, position=(0,0,0), yaw=0, scale=1)`의 회전은 Y축 기준 각도이며 양의 균일 배율을 사용합니다. 로컬 +Z 방향은 yaw 90도에서 +X로 바뀝니다.
+- In `Kit(slug, title, unwrap=True)`, start the slug with a lowercase ASCII letter and use only lowercase ASCII letters, digits and hyphens. Palette, prop and layout IDs must begin with an ASCII letter and may contain ASCII letters, digits and underscores. Use display names and group names for localized text. If you omit `unwrap`, the exporter unwraps UVs along the seams. Set `unwrap=False` explicitly for intentional tile reuse.
+- `s.loop(points)` returns a list of vertex indices. `s.face(indices,mat)` creates one face. `s.bridge(a,b,mat)` creates quads between two sections with matching vertex counts. `s.finish(p)` adds one shell to an empty part. In the finished mesh, exactly two faces must share each edge.
+- In `kit.prop(key, label, family, group="Props", mount="ground", view=(.72,.46,-1))`, `family` is the palette ID and `view` points from the subject toward the camera. For ceiling mounts, use `mount="ceiling"` and a view vector with a negative Y component. For wall mounts, use `mount="wall"`.
+- Give each independently moving part a pivot and a joint, as in `wheel = p.part("WheelFL", (x,y,z), joint=("rotate", X))`. Use `("slide", axis)` for linear motion and `"ball"` for a ball joint. Specify the axis in model space and the vertices relative to the pivot. `p.part("WheelRR", (x,y,z), like=wheel)` shares the original wheel mesh and inherits its joint. Use joint metadata to inspect the motion plan. Create any animation separately.
+- `kit.cluster(key, label, items, view=(.55,.55,-1), mount="ground")` combines model IDs into a layout. In `place(key, position=(0,0,0), yaw=0, scale=1)`, yaw is in degrees about Y and scale must be positive and uniform. A yaw of 90° turns local +Z toward +X.
 
-## 형상 API
+## Geometry API
 
-`p`와 `p.part()` 반환값에 같은 메서드를 사용합니다. 재질 인수는 팔레트 내부 키입니다.
+The same methods are available on `p` and on the part returned by `p.part()`. Material arguments use keys from the palette.
 
-| 메서드 | 의미 |
+| Method | Usage |
 |---|---|
-| `box(p, size, mat, b=0, rot=(0,0,0), face_mats=None)` | 중심점 `p`, 전체 치수 `size`, 모서리 절삭량 `b`를 입력합니다. 회전은 X, Y, Z 순서의 각도입니다. `face_mats={"-Z":"plate"}`는 로컬 전면에만 전용 타일을 씁니다. |
-| `beam(a, b, w, d, mat, cut=0)` | 두 점을 잇는 너비 `w`, 깊이 `d`의 사각 부재입니다. |
-| `rod(a, b, r, mat, n=12, r2=None)` | 시작 반지름은 `r`이고 끝 반지름은 기본적으로 같습니다. `r2`로 끝 반지름을 조정합니다. |
-| `lathe(base, axis, profile, n=16, join_uv=False, caps=(None,None))` | 회전 단면에 `(축 위치, 반지름, 재질)`을 순서대로 기록합니다. `caps=(None,"cover")`는 끝면에만 덮개 타일을 적용합니다. |
-| `ring(p, axis, r, t, mat, n=16, k=6)` | 중심점 `p`, 중심선 반지름 `r`, 단면 반지름 `t`로 만든 닫힌 고리입니다. |
-| `pipe(points, r, mat, n=8, up=None, join_uv=False)` | `r`과 `mat`에는 한 값 또는 경로 점마다 한 값씩 전달합니다. 중복점과 제자리 반전은 피합니다. |
-| `loft(rings, mat, continuous=False, smooth=False, loop=False, join_uv=False, caps=(None,None))` | 같은 수의 정점을 가진 단면을 잇습니다. 관통 구멍은 외벽과 내벽을 모두 정의하고 마지막 단면을 첫 단면에 연결합니다. `loop=True`에서는 마개를 지정하지 않습니다. |
-| `mesh(verts, faces, mat)` | 닫힌 사용자 메시입니다. 면은 정점 인덱스 목록이며 재질은 공통 키 또는 면별 키입니다. |
+| `box(p, size, mat, b=0, rot=(0,0,0), face_mats=None)` | Supply the centre `p`, full dimensions `size` and bevel amount `b`. Rotations are in degrees, applied in X, Y, Z order. `face_mats={"-Z":"plate"}` assigns a dedicated tile to the local front face only. |
+| `beam(a, b, w, d, mat, cut=0)` | Connect two points with a rectangular beam of width `w` and depth `d`. |
+| `rod(a, b, r, mat, n=12, r2=None)` | The start radius is `r`. The end radius defaults to the same value. Set `r2` to change it. |
+| `lathe(base, axis, profile, n=16, join_uv=False, caps=(None,None))` | Supply the profile to revolve as an ordered sequence of `(axial position, radius, material)` entries. `caps=(None,"cover")` applies the cover tile to the end cap only. |
+| `ring(p, axis, r, t, mat, n=16, k=6)` | Create a closed ring with centre `p`, centreline radius `r` and cross-section radius `t`. |
+| `pipe(points, r, mat, n=8, up=None, join_uv=False)` | For each of `r` and `mat`, supply one value or one per path point. Avoid duplicate points and abrupt reversals in place. |
+| `loft(rings, mat, continuous=False, smooth=False, loop=False, join_uv=False, caps=(None,None))` | Connect rings of equal vertex count. For a through-hole, define both outer and inner walls and join the last ring to the first. Omit caps when `loop=True`. |
+| `mesh(verts, faces, mat)` | Create a closed custom mesh. Supply each face as a list of vertex indices. Use one material key for the mesh or one per face. |
 
-인쇄와 라벨은 기존 면의 UV와 재질에 넣습니다. `patch`로 띄운 한 장의 면은 열린 경계로 판정되어 내보내기 전에 차단됩니다.
+Map printed artwork and labels onto existing faces using their UVs and materials. A floating face created with `patch` has an open boundary and fails validation before export.
 
-## 형상 품질
+## Check mesh quality
 
-- `--validate-only`와 `Manifest.json`의 `topology`는 부품 단위로 닫힌 셸(`shells`), 열린 인쇄 면(`patches`), 삼각형과 원본 정점 수를 제공합니다. 셸은 모서리를 공유하는 닫힌 면의 집합입니다. 좌표가 같아도 인덱스를 공유하지 않으면 별도 셸입니다. `sharedWith`는 메시를 공유하는 원본 부품을 가리킵니다.
-- 화면에 배치한 비용을 비교할 때는 모든 부품을 더합니다. 고유 메시의 저장량을 비교할 때는 `sharedWith`가 있는 행을 제외합니다. 게임 엔진에서 분리된 정점은 내보낸 파일이나 임포트된 메시에서 따로 확인합니다.
-- 착색 경계와 실제 단면 변화가 같은 위치에 있으면 하나의 단면열로 이어서 만듭니다. 구멍, 림, 홈은 모델에서 보이는 곡률에 맞게 분할합니다. 작은 나사나 거친 표면은 카메라 거리와 반복 배치 수를 고려해 단순화합니다.
-- UV 방식에 관계없이 몸통 외 부품의 동작 선언, 닫힌 셸 수, 열린 경계, 중복 정점, 한 점에서만 만나는 표면과 T자 접합을 검사합니다. 피벗을 적용한 위치에서 두 엣지가 같은 직선 위의 구간을 공유하면 부품명과 정점 번호를 출력합니다. 각도에 따라 겹쳐 보이는 선은 실제로 거리가 있으면 허용합니다. 기존 제작 파일의 `p.part`에 동작 정보가 없으면 실제 가동부에만 `joint`를 추가하고 고정된 표면은 연결합니다.
-- Blender 단계에서는 한 메시 안에서 서로 정점을 공유하지 않는 삼각형끼리의 관통도 확인합니다. 조립 자세에서의 검사만으로 회전 중 간섭까지 알 수는 없습니다. 최소·최대 각도와 그 사이에서 간격을 확인합니다.
-- 식물·바위 등 유기물은 큰 윤곽부터 만들고 단면 수, 방향, 비대칭을 조절합니다. 반복 배치할 때는 회전과 양의 배율을 바꾸고, 접지 높이와 큰 물체의 시야 가림을 확인합니다.
-- 내보내기는 정점과 면의 방향을 한 번에 변환하고, 5각형 이상의 끝면만 삼각화해 FBX 접선을 유지합니다. 모델별 원점은 FBX에 남기고, 합본 Blender 파일에서는 컬렉션의 인스턴스 오프셋으로 원점을 보존합니다.
-- `UV/`에서 UV 섬의 배치와 여백을 살핍니다. 검수 시에는 원본 메시의 심과 `seamEdges`, 펼친 섬 수 `uvIslands`를 함께 확인합니다. 뒤집히거나 겹친 UV가 있으면 해당 위치의 심이나 단면을 조정합니다.
+- Both the `--validate-only` output and the `topology` section of `Manifest.json` report closed shells (`shells`), open artwork faces (`patches`), triangles and source vertices for each part. A shell is a closed set of faces connected by shared edges. Matching coordinates alone leave shells separate if the vertex indices differ. `sharedWith` identifies the source part for a shared mesh.
+- Sum all parts to compare the cost of displaying the assembled prop. Exclude rows with `sharedWith` when comparing storage for unique meshes. Inspect the exported file or imported mesh separately for vertices split by the game engine.
+- Where a color boundary coincides with a change in profile, carry a single sequence of sections through both. Match subdivisions around holes, rims and grooves to the visible curvature. Simplify small screws and rough surfaces according to camera distance and the number of instances.
+- Both UV modes check joint declarations for every part except the body, the number of closed shells, open boundaries, duplicate vertices, surfaces that meet at only one point and T-junctions. If two edges share a collinear segment after applying the pivots, the checker reports the part names and vertex indices. Edges that overlap only in projection are fine if they are separated in 3D. For older recipes that omit motion data from `p.part`, add `joint` only to independently moving parts and connect the fixed surfaces.
+- The Blender build also checks for intersections between triangles in the same mesh that share no vertices. Checking the assembled pose alone cannot establish clearance throughout a rotation. Check the minimum and maximum angles and intermediate positions.
+- For organic forms such as plants and rocks, start with the overall silhouette. Vary the number and orientation of sections and the degree of asymmetry. When repeating props, vary rotation and positive scale. Check ground contact and whether large objects block sightlines.
+- The exporter converts vertex coordinates and face winding together. To preserve FBX tangents, it triangulates only faces with five or more sides, including large end caps. FBX files retain each model's origin. The combined Blender file preserves origins through collection instance offsets.
+- Inspect island placement and padding in `UV/`. Compare the seams on the source mesh with `seamEdges` and the number of unwrapped islands in `uvIslands`. For flipped or overlapping UVs, adjust the seams or cross-sections in the affected area.
 
-## Blender에서 직접 제작한 파일
+## Check files modeled directly in Blender
 
-원본을 보존한 채 [검사 스크립트](../scripts/check_blend.py)를 실행합니다. `--body`와 `--moving`에 설계 단계에서 정한 **오브젝트 이름**을 넣습니다. 아래 예제는 풀리가 고정된 엔진, 바퀴 네 개가 각각 회전하는 카트, 문짝이 바깥으로 열리는 아치형 통로입니다.
+Keep the original file intact and run the [checker](../scripts/check_blend.py). Supply the **object names** from the motion plan to `--body` and `--moving`. These examples check an engine with a fixed pulley, a cart with four independently rotating wheels and an arched passage with an outward-swinging door.
 
 ```sh
 blender --background --disable-autoexec "flat-six.blend" --python-exit-code 1 --python "prop-maker/scripts/check_blend.py" -- --collection FlatSix --body FlatSix
@@ -201,12 +201,12 @@ blender --background --disable-autoexec "printshop.blend" --python-exit-code 1 -
 blender --background --disable-autoexec "portal.blend" --python-exit-code 1 --python "prop-maker/scripts/check_blend.py" -- --body Portal_Body --moving Portal_Leaf --opening Portal_Leaf Y .5 --swing Portal_Leaf Z -90
 ```
 
-소품 하나만 있는 씬은 `--collection`을 생략할 수 있습니다. 가동부가 없으면 `--moving`을 빼고, 여러 개면 이름을 공백으로 구분합니다. 모디파이어가 적용된 현재 자세에서 검사합니다. 설계보다 메시가 많으면 목록에 이름을 추가하기 전에 해당 부품이 독립적으로 움직이는지 확인합니다.
+Omit `--collection` if the scene contains only one prop. Omit `--moving` for a static prop. For multiple moving parts, separate their names with spaces. The checker evaluates the current pose with modifiers applied. If the scene contains more meshes than planned, verify that each extra part moves independently before adding its name to the list.
 
-`--opening`은 닫힌 문짝의 로컬 경계 상자에서 가로와 세로 각각 20%, 50%, 80% 지점을 택합니다. 예제에서는 로컬 Y축 양방향으로 각각 0.5 Blender 단위만큼 검사합니다. 벽 두께를 통과하되 다른 벽에 닿지 않는 길이를 사용합니다. `--swing`은 피벗을 중심으로 지정한 로컬 축을 따라 최대 1도 간격으로 회전시켜 고정 몸통과의 표면 접촉을 검사합니다. 예제의 바깥쪽 회전은 Blender에서 Z축 −90도입니다. 두 검사 모두 파일을 저장하지 않습니다. 플레이어 충돌체의 여유 폭과 다른 가동부와의 간격은 별도로 확인합니다.
+`--opening` samples the closed leaf's local bounding box at 20%, 50% and 80% of both width and height. In the example, the nine rays extend 0.5 Blender units in each direction along local Y. Choose a distance that passes through the wall without reaching another wall. `--swing` rotates the part around its pivot on the specified local axis in steps of at most 1° and checks for surface contact with the fixed body. In Blender, the outward swing in this example is −90° about Z. Neither check saves the file. Check clearance for the player collider and other moving parts separately.
 
-## 결과물
+## Output files
 
-`Models`에는 원점과 부품 단위가 유지된 FBX가 있습니다. `Blender`와 `GLB`는 세트를 나란히 보여줍니다. 배치가 있으면 `Layouts` 합본도 생성됩니다. `.blend`에는 BaseColor, Normal, ORM 세 장이 내장됩니다. FBX와 게임 엔진에서 쓸 원본 텍스처는 `Textures`에 따로 보관합니다.
+`Models` contains FBX files that retain model origins and separate parts. The files in `Blender` and `GLB` show the props side by side. If the recipe defines layouts, the exporter also creates a combined `Layouts` file in each directory. The `.blend` file embeds the BaseColor, Normal and ORM images. `Textures` holds the original textures for use with the FBX files and in the game engine.
 
-`Manifest.json`의 부품별 `vertices`는 모델링할 때 사용한 정점 수입니다. 내보내기를 마치면 같은 부품에 `glbVertices`가 추가됩니다. 이 값은 GLB의 `POSITION` 데이터에서 읽습니다. UV 심과 노멀 경계에서 정점이 나뉠 수 있습니다. 도감 상단의 원본 정점 수는 모든 부품의 합계이며, 저장 비용을 계산할 때는 `sharedWith`로 표시된 반복 부품을 한 번만 셉니다.
+In `Manifest.json`, `vertices` records each part's source vertex count. After export, each part also has a `glbVertices` count read from the GLB `POSITION` data. UV seams and normal boundaries can split vertices. The source vertex total at the top of the catalog includes every part. When calculating storage, count a mesh shared by parts marked with `sharedWith` only once.

@@ -434,7 +434,7 @@ class Prop(Part):
         if ref is None or abs(ref)>.0001 or (self.mount=='wall' and abs(lo[1])>.0001):
             raise ValueError(f'{self.key} fails {self.mount} pivot check {lo} to {hi}')
         def xyz(p):return [round(n,6) for n in p]
-        return dict(id=self.key,ko=str(self.label),family=self.family,group=str(self.group),
+        return dict(id=self.key,label=str(self.label),family=self.family,group=str(self.group),
                     mount=self.mount,min=xyz(lo),max=xyz(hi),size=xyz(sub(hi,lo)),
                     view=list(self.view),parts=[p.name for p in self.parts],
                     pivots={p.name:xyz(p.pivot) for p in self.parts},
@@ -482,7 +482,7 @@ class Kit:
         self._reserve(key)
         if not items or mount not in ('ground','ceiling','wall'):
             raise ValueError(f'Invalid layout {key}')
-        self.clusters.append(dict(id=key,ko=str(label),mount=mount,
+        self.clusters.append(dict(id=key,label=str(label),mount=mount,
                                   view=list(unit(point(view))),items=list(items)))
 
     def _check_geometry(self):

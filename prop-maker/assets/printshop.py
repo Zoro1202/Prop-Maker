@@ -8,7 +8,7 @@ from printshop_reel import COVER_RADIUS, rail
 
 
 def build():
-    kit=Kit("printshop","인쇄 공방 소품",unwrap=True)
+    kit=Kit("printshop","Print studio props",unwrap=True)
     paint=dict(kind="paint",color="#B8462F",rough=.41,metal=.28,wear=.23)
     frame=dict(kind="paint",color="#214256",rough=.45,metal=.43,wear=.17)
     rubber=dict(kind="rubber",color="#20272E",rough=.83,wear=.09)
@@ -42,12 +42,12 @@ def build():
             dict(kind="strip",center=(0,.123),size=(.326,.046),height=.0008,
                  bevel=.003,color="#E5DFCC",metal=0,rough=.56)]),
     })
-    cart(kit.prop("TypeCart","활자 운반 카트","Workshop","운반",view=(.84,.74,-1)))
-    chest(kit.prop("InkChest","잉크 서랍장","Workshop","수납"))
-    lamp(kit.prop("HandLamp","충전식 작업등","Workshop","조명",view=(.6,.32,-1)))
-    rail(kit.prop("CordReel","벽걸이 전선 릴","Workshop","수납",mount="wall",view=(1.1,.53,-1)))
-    pendant(kit.prop("TaskBar","천장 작업등","Workshop","조명",mount="ceiling",view=(.6,-.68,-1)))
-    kit.cluster("PrintCorner","공방 한쪽",[
+    cart(kit.prop("TypeCart","Type cart","Workshop","Transport",view=(.84,.74,-1)))
+    chest(kit.prop("InkChest","Ink cabinet","Workshop","Storage"))
+    lamp(kit.prop("HandLamp","Rechargeable work light","Workshop","Lighting",view=(.6,.32,-1)))
+    rail(kit.prop("CordReel","Wall-mounted cable reel","Workshop","Storage",mount="wall",view=(1.1,.53,-1)))
+    pendant(kit.prop("TaskBar","Overhead work light","Workshop","Lighting",mount="ceiling",view=(.6,-.68,-1)))
+    kit.cluster("PrintCorner","Print studio corner",[
         place("TypeCart",(-.51,0,-.87),-27),place("InkChest",(.78,0,-.42)),
         place("HandLamp",(.54,.98,-.42),-22),place("CordReel",(-.64,1.07,0)),
         place("TaskBar",(.27,2.35,-.54))],view=(.68,.49,-1),mount="wall")

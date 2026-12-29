@@ -12,7 +12,7 @@ TARGETS = {"claude": ".claude", "shared": ".agents", "copilot": ".copilot", "cur
 def payload():
     # Only include resources used by the skill, never a local cache or render.
     patterns = ("SKILL.md", "LICENSE", "agents/openai.yaml", "assets/*.html", "assets/*.py",
-                "assets/Editor/*.cs", "references/*.md", "scripts/*.py")
+                "assets/catalog_ko.json", "assets/Editor/*.cs", "references/*.md", "scripts/*.py")
     files = {}
     for pattern in patterns:
         for path in sorted(SOURCE.glob(pattern)):

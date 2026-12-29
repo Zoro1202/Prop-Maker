@@ -1,4 +1,4 @@
-"""Offline model catalog. Import write(output, manifest) or run catalog.py OUTPUT."""
+"""Offline model catalog. Import write(output, manifest) or run catalog.py OUTPUT [--lang en|ko]."""
 import argparse
 import json
 from pathlib import Path
@@ -48,7 +48,8 @@ def _prepare(root, manifest):
                 width, height = unpack(">II", header[16:24])
                 if width and height:
                     ratios.append(width / height)
-        return dict(id=key, ko=row.get("ko") or key, image=image)
+        # Early format-1 exports used "ko" for display names in every language.
+        return dict(id=key, label=row.get("label") or row.get("ko") or key, image=image)
 
     seen, models, layouts, sheets = set(), [], [], []
     model_ratios, layout_ratios = [], []
@@ -100,14 +101,33 @@ def _prepare(root, manifest):
                 ratios=[median(model_ratios or [1.25]), median(layout_ratios or [1.6])])
 
 
-def write(output, manifest):
-    """Write index.html next to the exported files and return its absolute path."""
+def write(output, manifest, language="en"):
+    """Write a localized index.html next to the exported files without modifying the manifest."""
+    if language not in ("en", "ko"):
+        raise ValueError("Expected catalog language en or ko")
     root = Path(output).resolve()
     data = _prepare(root, manifest)
+    template = _TEMPLATE.read_text(encoding="utf-8")
+    translations = None
+    if language == "ko":
+        translations = json.loads(_TEMPLATE.with_name("catalog_ko.json").read_text(encoding="utf-8"))
+        if manifest["slug"] == "printshop" and data["title"] == "Print studio props":
+            sample = translations["printshop"]
+            data["title"] = sample["title"]
+            for row in data["models"] + data["layouts"]:
+                row["label"] = sample["labels"].get(row["label"], row["label"])
+            for row in data["models"]:
+                row["group"] = sample["groups"].get(row["group"], row["group"])
+
+    # Translate marked template text before inserting any user-authored strings.
+    def translate(match):
+        source = match[1]
+        return translations["ui"][source] if translations else source
+
+    template = re.sub(r"\{\{([^{}\n]+)\}\}", translate, template)
     text = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     # The HTML parser recognizes closing script tags even in JSON data blocks.
     text = text.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
-    template = _TEMPLATE.read_text(encoding="utf-8")
     if template.count(_MARKER) != 1:
         raise ValueError("Expected exactly one catalog data block")
     root.mkdir(parents=True, exist_ok=True)
@@ -119,5 +139,7 @@ def write(output, manifest):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="Directory containing Manifest.json")
-    directory = parser.parse_args().output
-    print(write(directory, json.loads((directory / "Manifest.json").read_text(encoding="utf-8-sig"))))
+    parser.add_argument("--lang", choices=("en", "ko"), default="en", help="Offline catalog language")
+    args = parser.parse_args()
+    manifest = json.loads((args.output / "Manifest.json").read_text(encoding="utf-8-sig"))
+    print(write(args.output, manifest, language=args.lang))

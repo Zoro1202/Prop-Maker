@@ -1,12 +1,14 @@
 ---
 name: prop-maker
 license: MIT
-description: Create and optimize 3D game props and modular sets from measurements or references. Use for Blender modeling, reusable topology patterns, connected meshes, joints, overlap checks, OBJ drafts, PBR atlases, weathering, FBX or GLB export and Unity URP prefabs. 게임 프랍 제작, 엣지 흐름 설계와 메시 최적화. ゲーム小物の3Dモデリング。游戏道具建模。Modelado de objetos 3D para videojuegos.
+description: Create and optimize 3D game props and modular sets from measurements or references. Use for Blender modeling, reusable topology patterns, connected meshes, joints, overlap checks, OBJ drafts, PBR atlases, weathering, FBX or GLB export and Unity URP prefabs.
 ---
 
 # Prop-Maker
 
-Produce editable props for the requested setting. Respond in the user's language. Resolve the bundled files relative to the directory containing this `SKILL.md`. Keep user recipes and output in the working directory so the installed skill can remain read-only.
+Produce editable props for the requested setting. Respond in the user's language. Use English for reusable prompts unless the user requests another language. The offline catalog and pattern gallery default to English. Pass `--lang ko` to the corresponding script for Korean labels.
+
+Resolve the bundled files relative to the directory containing this `SKILL.md`. Keep user recipes and output in the working directory so the installed skill can remain read-only.
 
 ## Confirm motion with the user first
 
