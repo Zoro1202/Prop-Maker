@@ -220,7 +220,7 @@ function files(target,paths){
   for(const path of paths.filter(Boolean)){
     const link=node("a",path,"file");
     link.href=path;
-    if(/\.(png|json)$/i.test(path)){
+    if(/\.(png|json|svg)$/i.test(path)){
       link.target="_blank";link.rel="noopener";
     }else link.download="";
     target.append(link);
@@ -229,7 +229,13 @@ function files(target,paths){
 function atlas(target,sheet){
   if(!sheet) return;
   const dims=Array.isArray(sheet.size)?sheet.size.join(" × "):sheet.size+" × "+sheet.size;
-  heading(target,sheet.id+" · "+dims+" px");files(target,sheet.maps);
+  heading(target,sheet.id+" · "+dims+" px");
+  if(sheet.uv){
+    const uv=node("a","UV0 전개도 · 섬 "+num(sheet.islands)+"개 · 면적 "+(100*sheet.coverage).toFixed(1)+"%","file");
+    uv.href=sheet.uv;uv.target="_blank";uv.rel="noopener";
+    target.append(uv);
+  }
+  files(target,sheet.maps);
 }
 function showFiles(){
   const box=$("bundle");
@@ -375,6 +381,8 @@ function meshInfo(a){
     parts.forEach((p,i)=>{
       const source=a.topology[p].sharedWith;
       if(source) grid.rows[i+1].cells[0].append(node("small",source+" 메시 공유"));
+      const t=a.topology[p];
+      if(!source && t.uvIslands) grid.rows[i+1].cells[0].append(node("small","UV 섬 "+num(t.uvIslands)+"개 · 심 모서리 "+num(t.seamEdges)+"개"));
     });
     scroll.append(grid);root.append(scroll);
     if(parts.some(p=>a.topology[p].shells>1)){

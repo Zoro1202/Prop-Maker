@@ -1,10 +1,14 @@
 """A small print studio. Dimensions, including relief profiles, are in metres."""
 from math import hypot, tau
-from geometry import Kit, place, X, Y, FRONT
+from geometry import Kit, place, X
+from printshop_cart import body
+from printshop_chest import chest
+from printshop_lights import lamp, pendant
+from printshop_reel import rail
 
 
 def build():
-    kit=Kit("printshop","인쇄 공방 소품")
+    kit=Kit("printshop","인쇄 공방 소품",unwrap=True)
     paint=dict(kind="paint",color="#B8462F",rough=.41,metal=.28,wear=.23)
     frame=dict(kind="paint",color="#214256",rough=.45,metal=.43,wear=.17)
     rubber=dict(kind="rubber",color="#20272E",rough=.83,wear=.09)
@@ -52,30 +56,7 @@ def build():
 
 
 def cart(m):
-    # A continuous section goes from the bottom, around the lip and into the pan.
-    def station(w,z,y):
-        cut=.039
-        return [(x,y,v) for x,v in [(-w+cut,-z),(w-cut,-z),(w,-z+cut),(w,z-cut),
-                (w-cut,z),(-w+cut,z),(-w,z-cut),(-w,-z+cut)]]
-    sides=["side" if i in (2,6) else "enamel" for i in range(8)]
-    m.loft([station(*v) for v in ((.342,.54,.327),(.356,.55,.342),(.416,.66,.67),
-            (.435,.68,.677),(.435,.68,.715),(.397,.639,.715),(.397,.639,.683),
-            (.333,.529,.366))],["frame","frame",sides,"frame","frame","frame","enamel","enamel"])
-    for side in (-1,1):
-        m.box((.27*side,.3,0),(.063,.064,1.135),"frame",.006)
-        for z in (-.435,.435):
-            m.box((.282*side,.238,z),(.09,.146,.113),"frame",.013)
-        for z in (-.368,.366):
-            m.beam((.353*side,.334,z),(.421*side,.68,z),.038,.041,"frame",.003)
-    for z in (-.435,.435):
-        m.rod((-.497,.183,z),(.497,.183,z),.027,"zinc",12)
-    # The grip and its two collars share edge loops with the bent tube.
-    left=[(-.282,.298,-.506),(-.282,.305,-.681),(-.282,.813,-1.155),
-          (-.248,.863,-1.194),(-.221,.863,-1.194),(-.203,.863,-1.194)]
-    m.pipe(left+[(-x,y,z) for x,y,z in reversed(left)],
-           [.021]*4+[.033]*4+[.021]*4,
-           ["frame"]*5+["ochre","rubber","ochre"]+["frame"]*4,12,up=Y,join_uv=True)
-
+    body(m)
     # Each tyre, recessed rim and hub is one continuous indexed shell. All four share data.
     wheel=m.part("WheelFL",(-.466,.183,-.435))
     wheel.lathe((0,0,0),X,[
@@ -85,57 +66,10 @@ def cart(m):
         (.058,.159,"rubber"),(.053,.137,"rubber"),(.052,.119,"zinc"),
         (.027,.108,"enamel"),(.027,.073,"enamel"),(.059,.062,"frame"),
         (.059,.043,"ochre"),(.078,.033,"zinc")],20,join_uv=True)
+    # Separate the two hub faces, dish and tread. The long cut faces the floor.
+    for k in (0, 2, 3, 4, 6, 8, 9, 11, 13, 14, 15, 17):
+        wheel.seam(range(k*20,(k+1)*20), closed=True)
+    wheel.seam(range(10,18*20,20))
     m.part("WheelFR",(.466,.183,-.435),like=wheel)
     m.part("WheelRL",(-.466,.183,.435),like=wheel)
     m.part("WheelRR",(.466,.183,.435),like=wheel)
-
-
-def chest(m):
-    for x in (-.423,.423):
-        for z in (-.226,.226):
-            m.box((x,.062,z),(.086,.124,.084),"black",.008)
-    m.box((0,.512,0),(.959,.832,.568),"frame",.018)
-    m.box((0,.943,0),(1.026,.074,.639),"oak",.013)
-    for j,(y,height) in enumerate(((.265,.257),(.503,.183),(.697,.163),(.844,.103))):
-        m.box((0,y,-.285),(.868,height,.049),"enamel",.007,
-              face_mats={"-Z":"label"} if j==0 else None)
-        m.box((0,y+height*.18,-.331),(.69,.038,.062),"black",.006,face_mats={"-Z":"trim"})
-    for side in (-1,1):
-        m.pipe([(.465*side,.817,-.178),(.536*side,.817,-.178),(.536*side,.817,.178),
-                (.465*side,.817,.178)],.014,"zinc",8)
-
-
-def lamp(m):
-    m.lathe((0,0,0),Y,[(0,.101,"rubber"),(.03,.105,"rubber"),(.103,.084,"ochre"),
-            (.121,.085,"frame"),(.137,.066,"frame"),(.267,.066,"lens"),
-            (.267,.084,"frame"),(.289,.084,"frame"),(.307,.061,"ochre")],16,join_uv=True)
-    m.pipe([(-.066,.278,0),(-.101,.317,0),(-.088,.403,0),(-.04,.426,0),
-            (.04,.426,0),(.088,.403,0),(.101,.317,0),(.066,.278,0)],.008,"black",8)
-    for s in (-1,1):
-        for z in (-.048,.048):
-            m.rod((s*.055,.118,z),(s*.055,.279,z),.005,"zinc",6)
-    m.rod((0,.069,-.082),(0,.069,-.101),.021,"frame",10)
-
-
-def rail(m):
-    m.box((0,.325,-.026),(.667,.65,.052),"frame",.012,face_mats={"-Z":"plate"})
-    # The shoulder, coil and front flange are a single silhouette. The two
-    # shallow grooves are sampled only across the outside of the coil.
-    m.lathe((0,.363,0),FRONT,[
-        (.049,.149,"zinc"),(.058,.149,"zinc"),(.061,.186,"rubber"),
-        (.075,.207,"rubber"),(.191,.207,"coil"),(.204,.189,"rubber"),
-        (.205,.202,"enamel"),(.232,.202,"enamel"),(.24,.195,"enamel")],
-        20,join_uv=True,caps=(None,"cover"))
-    m.pipe([(.16,.45,-.181),(.22,.324,-.18),(.223,.15,-.157),
-            (.249,.083,-.148),(.253,.075,-.146),(.276,.031,-.135)],
-           [.023]*4+[.031]*2,["rubber"]*4+["ochre"]*2,10,join_uv=True)
-
-
-def pendant(m):
-    for x in (-.39,.39):
-        m.box((x,-.019,0),(.129,.038,.13),"zinc",.005)
-        m.rod((x,-.03,0),(x,-.233,0),.016,"black",8)
-    m.box((0,-.239,0),(1.14,.072,.223),"frame",.014)
-    m.box((0,-.285,0),(1.023,.061,.174),"lens",.018)
-    for x in (-.537,.537):
-        m.box((x,-.263,0),(.071,.11,.232),"ochre",.009)

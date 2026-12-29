@@ -68,7 +68,10 @@ def bounds(points):
 def projected(poly):
     # Orient upright wall patterns by gravity. Caps instead use the local horizontal plane.
     e=sub(poly[1],poly[0])
-    n=unit(cross(e,sub(poly[-1],poly[0])))
+    normal=cross(e,sub(poly[-1],poly[0]))
+    if length(normal)<1e-10:
+        normal=max((cross(e,sub(p,poly[0])) for p in poly[2:]),key=length)
+    n=unit(normal)
     up=Y if abs(n[1])<.89 else Z
     right=unit(cross(n,up))
     up=cross(right,n)
@@ -144,6 +147,8 @@ class Part:
         self.mats=[]
         self.uv=[]
         self.smooth=[]
+        self.seams=set()
+        self.profile_seams=set()
         # Like the vertex buffer, this list is shared by rigid instances.
         # Each solid records its edge-connected shell count. A patch records zero.
         self._blocks=[]
@@ -155,6 +160,16 @@ class Part:
     @property
     def patches(self):
         return self._blocks.count(0)
+
+    def seam(self, ids, closed=False):
+        """Mark a path of existing edges without splitting geometry."""
+        path = list(ids)
+        if len(path) < 2:
+            raise ValueError("A seam needs two or more vertices")
+        if closed:
+            path.append(path[0])
+        for a,b in zip(path,path[1:]):
+            self.seams.add((min(a,b),max(a,b)))
 
     def _append(self,verts,faces,mats,uv=None,smooth=False,solid=True):
         if len(faces)!=len(mats):raise ValueError((self.name,len(faces),len(mats)))
@@ -291,7 +306,17 @@ class Part:
         if not loop:
             push(tuple(range(n-1,-1,-1)),caps[0] or key(0,0),False)
             push(tuple(range((count-1)*n,count*n)),caps[1] or key(count-1,0),False)
+        base=len(self.verts)
         self._append(verts,faces,keys,uv,soft)
+        # Supply a longitudinal opening and end cuts for stand-alone sweeps.
+        # A hand-authored seam network overrides these suggestions.
+        for j in range(rows):
+            a,b=base+j*n,base+((j+1)%count)*n
+            self.profile_seams.add((min(a,b),max(a,b)))
+        for j in ((0,) if loop else (0,count-1)):
+            start=base+j*n
+            self.profile_seams.update((start+i,start+i+1) for i in range(n-1))
+            self.profile_seams.add((start,start+n-1))
 
     def lathe(self,base,axis,profile,n=16,*,join_uv=False,caps=(None,None)):
         axis=unit(axis)
@@ -415,9 +440,10 @@ def place(key,position=ZERO,yaw=0,scale=1):
 
 
 class Kit:
-    def __init__(self,slug,title):
+    def __init__(self,slug,title,*,unwrap=False):
         self.slug=identifier(slug,True)
         self.title=str(title)
+        self.unwrap=unwrap
         self.palettes={}
         self.props={}
         self.clusters=[]
@@ -450,6 +476,18 @@ class Kit:
 
     def manifest(self,size):
         if not self.props:raise ValueError('No props in the recipe')
+        if self.unwrap:
+            from surface import check_surface
+            checked=set()
+            for p in self.props.values():
+                for part in p.parts:
+                    if id(part.verts) in checked:
+                        continue
+                    checked.add(id(part.verts))
+                    name=f"{p.key}/{part.name}"
+                    if part.components!=1 or part.patches:
+                        raise ValueError(f"{name}: build one closed shell before unwrapping")
+                    check_surface(part.verts,part.faces,part.seams,name)
         detailed={}
         for family,palette in self.palettes.items():
             detailed[family]=set()

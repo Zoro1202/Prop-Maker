@@ -320,7 +320,16 @@ class _Surface:
         return out
 
 
-def _render(writers, palette, size, seed):
+def _write_band(writers,band):
+    writers["BaseColor"].write(band[:,:,:3])
+    writers["Normal"].write(band[:,:,3:6])
+    writers["ORM"].write(band[:,:,6:9])
+    mask = band[:,:,[8,6,9,7]]
+    mask[:,:,3] = 255-mask[:,:,3]
+    writers["Mask"].write(mask)
+
+
+def _render(writers, palette, size, seed, buffer=None):
     # Full cells are independent squares. Empty cells are an inert neutral material.
     keys = sorted(palette)
     count = isqrt(len(keys)-1)+1
@@ -356,13 +365,32 @@ def _render(writers, palette, size, seed):
                 # Duplicate both rows and columns, including all four diagonal corners.
                 region[:,:pad] = region[:,pad:pad+1]
                 region[:,-pad:] = region[:,-pad-1:-pad]
-            writers["BaseColor"].write(band[:,:,:3])
-            writers["Normal"].write(band[:,:,3:6])
-            writers["ORM"].write(band[:,:,6:9])
-            mask = band[:,:,[8,6,9,7]]
-            mask[:,:,3] = 255-mask[:,:,3]
-            writers["Mask"].write(mask)
+            if buffer is None:
+                _write_band(writers,band)
+            else:
+                buffer[edges[row]+start:edges[row]+stop] = band
     return layout
+
+
+def source_tiles(palette, size, seed):
+    """Build private texture coordinates and pixels for a later seam bake."""
+    settings = {name:_settings(name,entry) for name,entry in palette.items()}
+    pixels = np.empty((size,size,10),np.uint8)
+    layout = _render(None,settings,size,seed,buffer=pixels)
+    return pixels,layout
+
+
+def write_packed(family, pixels, output):
+    """Write a packed family in the caller's unpublished build directory."""
+    size = len(pixels)
+    target = Path(output)/"Textures"
+    with ExitStack() as files:
+        writers = {kind: _Png(files.enter_context((target/f"{family}_{kind}.png").open("wb")),size,kind)
+                   for kind in _MAPS}
+        for first in range(0,size,_BAND):
+            _write_band(writers,pixels[first:first+_BAND])
+        for writer in writers.values():
+            writer.finish()
 
 
 def bake(family, palette, output, size, seed):

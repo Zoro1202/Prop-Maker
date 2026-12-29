@@ -12,6 +12,7 @@ import tempfile
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(1, str(HERE.parent / "assets"))
 from geometry import Kit, bounds
 
 
@@ -118,6 +119,7 @@ def create_mesh(name, part, material, tiles, size):
                 smooth_edges.setdefault(edge, []).append(face.normal.copy())
     mesh.uv_layers.new(name="UVMap").data.foreach_set("uv", coords)
     for edge in mesh.edges:
+        edge.use_seam = edge.key in (part.seams or part.profile_seams)
         normals = smooth_edges.get(edge.key)
         if normals and (len(normals) != 2 or normals[0].dot(normals[1]) < .66):
             edge.use_edge_sharp = True
@@ -135,7 +137,8 @@ def create_mesh(name, part, material, tiles, size):
     mesh.calc_loop_triangles()
     if any(t.area < 1.e-12 for t in mesh.loop_triangles):
         raise ValueError("Zero-area triangle in " + name)
-    mesh.materials.append(material)
+    if material is not None:
+        mesh.materials.append(material)
     return mesh
 
 
@@ -301,11 +304,61 @@ def export_board(templates, rows, key, dest, individual=False):
                                compress=True, relative_remap=False)
     print(f"BOARD {key}: {len(result)} instances of {len(doc['meshes'])} meshes",flush=True)
 
+def prepare_models(kit, manifest, args, temp):
+    """Unwrap and bake each family once, using each shared mesh just once."""
+    templates = {key: [] for key in kit.props}
+    assets = {r["id"]:r for r in manifest["assets"]}
+    for row in manifest["atlases"]:
+        name = row["id"]
+        palette = kit.palettes[name]
+        if kit.unwrap:
+            import seam_uv
+            import rebake
+            source, tiles = atlas.source_tiles(palette, args.size, args.seed)
+        else:
+            tiles = atlas.bake(name, palette, temp, args.size, args.seed)
+            row["tiles"] = tiles
+        shared = {}
+        reports = []
+        for prop in kit.props.values():
+            if prop.family != name:
+                continue
+            for part in prop.parts:
+                obj_name = prop.key if len(prop.parts)==1 else prop.key+"_"+part.name
+                key = id(part.verts)
+                if key not in shared:
+                    shared[key] = create_mesh(obj_name, part, None, tiles, args.size)
+                data = shared[key]
+                templates[prop.key].append((obj_name, data, world(part.pivot)))
+                reports.append((data,assets[prop.key]["topology"][part.name]))
+        meshes = list(shared.values())
+        if kit.unwrap:
+            if not meshes:
+                raise ValueError(f"Unused UV family {name}")
+            seam_uv.unfold(meshes, args.size)
+            stats = seam_uv.inspect(meshes)
+            for mesh,part in reports:
+                part.update(stats[mesh])
+            row.update(uvMode="seams", uvArea=round(sum(s["uvArea"] for s in stats.values()),6),
+                       uvIslands=sum(s["uvIslands"] for s in stats.values()))
+            print(f'UV {name} {row["uvIslands"]} islands, {row["uvArea"]:.1%} coverage',flush=True)
+            seam_uv.diagram(meshes, row, temp)
+            packed = rebake.transfer(meshes, source)
+            atlas.write_packed(name, packed, temp)
+            del source, packed
+        material = pbr(name, temp / "Textures")
+        for mesh in meshes:
+            mesh.materials.append(material)
+    return templates
+
+
 def build(args):
     kit = load_recipe(args.recipe)
     manifest = kit.manifest(args.size)
     print("RECIPE", kit.slug, len(kit.props), "assets", len(kit.clusters), "layouts", flush=True)
     if args.validate_only:
+        if kit.unwrap:
+            print("UV0: one closed shell per rigid part. Blender checks the packed islands during export.")
         for row in manifest["assets"]:
             tiles = ", ".join(row["normalDetails"]) or "-"
             print(row["id"], row["size"], row["triangles"], "triangles | detail tiles", tiles)
@@ -330,22 +383,7 @@ def build(args):
         temp = Path(folder) / "pack"
         for child in ("Models", "Textures", "GLB", "Blender", "Previews"):
             (temp / child).mkdir(parents=True)
-        materials, tiles = {}, {}
-        for row in manifest["atlases"]:
-            name = row["id"]
-            tiles[name] = atlas.bake(name, kit.palettes[name], temp, args.size, args.seed)
-            row["tiles"] = tiles[name]
-            materials[name] = pbr(name, temp / "Textures")
-        templates, shared = {}, {}
-        for prop in kit.props.values():
-            templates[prop.key] = []
-            for part in prop.parts:
-                name = prop.key if len(prop.parts)==1 else prop.key+"_"+part.name
-                key = id(part.verts)
-                if key not in shared:
-                    shared[key] = create_mesh(name, part, materials[prop.family],
-                                              tiles[prop.family], args.size)
-                templates[prop.key].append((name, shared[key], world(part.pivot)))
+        templates = prepare_models(kit, manifest, args, temp)
         export_board(templates, manifest["assets"], kit.slug, temp, individual=True)
         if kit.clusters:
             export_board(templates, kit.clusters, "Layouts", temp)

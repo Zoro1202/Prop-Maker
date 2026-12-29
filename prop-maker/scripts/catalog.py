@@ -67,6 +67,8 @@ def _prepare(root, manifest):
                 topology[part] = {k: stats[k] for k in ("shells", "patches", "triangles", "vertices")}
                 if stats.get("sharedWith") in row["parts"]:
                     topology[part]["sharedWith"] = stats["sharedWith"]
+                if "uvIslands" in stats:
+                    topology[part].update(uvIslands=stats["uvIslands"],seamEdges=stats["seamEdges"])
             if topology:
                 model["topology"] = topology
         if row.get("normalDetails"):
@@ -85,7 +87,8 @@ def _prepare(root, manifest):
     for atlas in manifest.get("atlases", []):
         key = _identifier(atlas["id"])
         maps = [link(f"Textures/{key}_{k}.png") for k in ("BaseColor", "Normal", "Mask", "ORM")]
-        sheets.append(dict(id=key, size=atlas["size"], maps=maps))
+        sheets.append(dict(id=key, size=atlas["size"], maps=maps, uv=link(f"UV/{key}.svg"),
+                           coverage=atlas.get("uvArea"), islands=atlas.get("uvIslands")))
     return dict(title=manifest.get("title") or slug, models=models, layouts=layouts,
                 sheets=sheets, main=bundle(slug), shared=bundle("Layouts") if layouts else [],
                 manifest=link("Manifest.json"),

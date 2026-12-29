@@ -70,10 +70,10 @@ class FlowTests(unittest.TestCase):
                            "InkChest": [1.091799,.98,.6815]}.items():
             self.assertEqual(rows[name]["size"], size)
         self.assertEqual(rows["TypeCart"]["topology"]["WheelRR"]["sharedWith"], "WheelFL")
-        self.assertLessEqual(rows["CordReel"]["topology"]["Body"]["shells"], 3)
+        self.assertEqual(rows["CordReel"]["topology"]["Body"]["shells"], 1)
         self.assertLess(rows["CordReel"]["triangles"], 700)
-        self.assertLessEqual(rows["InkChest"]["topology"]["Body"]["shells"], 16)
-        self.assertLessEqual(rows["TypeCart"]["topology"]["Body"]["shells"], 14)
+        self.assertEqual(rows["InkChest"]["topology"]["Body"]["shells"], 1)
+        self.assertEqual(rows["TypeCart"]["topology"]["Body"]["shells"], 1)
         self.assertEqual(set(rows["CordReel"]["normalDetails"]), {"plate", "coil", "cover"})
         self.assertIn("trim", rows["InkChest"]["normalDetails"])
         for row in rows.values():
