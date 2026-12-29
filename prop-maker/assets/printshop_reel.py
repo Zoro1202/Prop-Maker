@@ -1,5 +1,6 @@
 """One continuous surface from the wall plate through the spindle, windings and plug."""
 from math import atan2, cos, radians, sin, tau
+from patterns import wound_lead
 from surface import Surface
 
 
@@ -95,23 +96,14 @@ def wind_cord(s, port, phi, hub):
         sweep(radial*cos(phi)+along*sin(phi),radial*sin(phi)-along*cos(phi),rear,phi-a)
     s.seam(last,closed=True)
 
-    start = phi-offset
-    step = tau/STATIONS
-    end = step-2*tau
-    advance = (front-rear)/(start-end)
-    # Count backwards from the release point to keep the loops aligned on every turn.
-    steps = round((start-end)/step)
-    for i in reversed(range(steps)):
-        a = end + i*step
-        depth = rear + advance*(start-a)
-        sweep(orbit*cos(a),orbit*sin(a),depth,a-tau/4)
-        if (i+1)%STATIONS == 3*STATIONS//4:  # underside
+    path = wound_lead(radius=orbit,cable_radius=radius,start=phi-offset,
+                      end=tau/STATIONS-2*tau,rear=rear,front=front,stations=STATIONS,tail=.106)
+    for x,y,depth,heading,seam in path:
+        sweep(x,y,depth,heading)
+        if seam:
             s.seam(last,closed=True)
 
-    # The free lead shares the last winding section and follows its tangent.
-    x,y = orbit*cos(end), orbit*sin(end)
-    run = .106
-    sweep(x+run*sin(end),y-run*cos(end),front+run*advance/orbit,end-tau/4)
+    # The free lead shares the last section of the tangent.
     sweep(.225,-.153,.184,radians(-81))
     sweep(.235,-.249,.180,-tau/4)
     s.seam(last,closed=True)

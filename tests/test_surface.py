@@ -64,13 +64,26 @@ class SurfaceTests(unittest.TestCase):
                     cube(s,3 if issue=="detached" else 1)
                 s.finish(Part("Broken"))
 
-    def test_strict_recipe_rejects_separate_solids(self):
-        kit = Kit("panel", "Panel", unwrap=True)
+    def test_uv_mode_cannot_disable_topology_checks(self):
+        for mode in ({}, {"unwrap": False}, {"unwrap": True}):
+            with self.subTest(mode=mode):
+                kit = Kit("panel", "Panel", **mode)
+                kit.palette("Paint", {"base": dict(color="#AADDEE")})
+                part = kit.prop("Plate", "Plate", "Paint")
+                for x in (0,.5):
+                    part.box((x,.5,0),(1,1,1),"base")
+                with self.assertRaisesRegex(ValueError, "Plate/Body.*2 .*shell"):
+                    kit.manifest(1024)
+
+    def test_seams_are_default_and_tile_mode_still_accepts_a_connected_mesh(self):
+        self.assertTrue(Kit("test", "Test").unwrap)
+        kit = Kit("tiles", "Tiles", unwrap=False)
         kit.palette("Paint", {"base": dict(color="#AADDEE")})
         part = kit.prop("Plate", "Plate", "Paint")
-        for x in (0,.5):
-            part.box((x,.5,0),(1,1,1),"base")
-        with self.assertRaisesRegex(ValueError, "Plate/Body"):
+        part.box((0,.5,0), (1,1,1), "base")
+        self.assertEqual(kit.manifest(1024)["assets"][0]["topology"]["Body"]["shells"],1)
+        part.part("Trim", (1,.5,0)).box((0,0,0), (.1,.1,.1), "base")
+        with self.assertRaisesRegex(ValueError, "Plate/Trim.*joint"):
             kit.manifest(1024)
 
 

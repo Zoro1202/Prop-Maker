@@ -110,9 +110,31 @@ Blender で直接作成したファイルは、[メッシュ検査ツール](pro
 blender --background --disable-autoexec ./flat-six/Blender/flat-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection FlatSix --body FlatSix
 ```
 
+## メッシュパターン集
+
+[パターン集](prop-maker/references/patterns.md)から構造を選び、資料に合わせて寸法を調整します。アーチ形の開口部、段差のある屋根、矩形断面、ケーブルの巻き付け、放熱フィン、頂点数の異なるループの接続に対応します。奥まった窓枠と手前に出た引き出しの取っ手には同じ矩形断面を使います。
+
+| [ArchedOpening](prop-maker/assets/portal.py) | [panel_profile](prop-maker/assets/sash.py) | [roof_courses](prop-maker/assets/canopy.py) |
+| --- | --- | --- |
+| ![アーチと開き戸](docs/PortalOpen.png) | ![奥まった固定窓](docs/Sash.png) | ![6 段のスレート屋根](docs/Canopy.png) |
+| 284 頂点 · 564 三角形 | 92 頂点 · 180 三角形 | 38 頂点 · 72 三角形 |
+
+細部を繰り返す前に、無着色の形状を資料と同じ角度から比較します。この例では壁の開口を 9 点で調べ、扉を外側に 1 度ずつ回して接触を確認します。モデルに合わせてローカル軸、検査距離、回転軸と角度を調整してください。
+
+`patterns.html` をローカルで開くと、メッシュを回転し、色・エッジ・UV シームの表示を切り替えて寸法ごとの形状を比較できます。各バリエーションの Python コードも収録しています。`--lang ko` を指定すると韓国語で開きます。
+
+```sh
+python prop-maker/scripts/patterns.py --list
+python prop-maker/scripts/patterns.py --show panel_profile
+python prop-maker/scripts/patterns.py --gallery ./patterns.html
+python prop-maker/scripts/make.py --recipe prop-maker/assets/canopy.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/portal.py --out ./portal --size 2048
+blender --background --disable-autoexec ./portal/Blender/portal.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --body Portal_Body --moving Portal_Leaf --opening Portal_Leaf Y .5 --swing Portal_Leaf Z -90
+```
+
 ## 静的プロップの UV
 
-`Kit(..., unwrap=True)` を指定すると、一体で動く各部品がそれぞれ 1 つの閉じたシェルになっているかを検証します。Blender で指定したシームに沿って UV を展開し、アイランドの反転と重なりをチェックしてから、色と法線の情報を 1 つの UV チャンネル（UV0）に合わせて転写します。
+どちらの UV 方式でも、各剛体は閉じた 1 つのシェルで構成します。既定ではシームに沿って UV を展開し、反転と重複を確認してから色と法線を UV0 に転写します。従来のタイルを繰り返す場合は `unwrap=False` を指定します。Blender ファイルには BaseColor、Normal、ORM が埋め込まれます。
 
 ![印刷工房の共有アトラスに配置した UV アイランド](docs/Workshop.svg)
 

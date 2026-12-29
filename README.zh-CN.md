@@ -110,9 +110,31 @@ blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-m
 blender --background --disable-autoexec ./flat-six/Blender/flat-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection FlatSix --body FlatSix
 ```
 
+## 可复用的网格模式
+
+从[网格模式库](prop-maker/references/patterns.md)选择结构，再按参考图调整尺寸。模式包括拱形通道、阶梯式屋顶、矩形截面、绕线、散热片和不同顶点数之间的环线过渡。内凹的窗框和凸出的抽屉把手使用相同的矩形截面模式。
+
+| [ArchedOpening](prop-maker/assets/portal.py) | [panel_profile](prop-maker/assets/sash.py) | [roof_courses](prop-maker/assets/canopy.py) |
+| --- | --- | --- |
+| ![拱形通道与平开门](docs/PortalOpen.png) | ![内凹的固定窗](docs/Sash.png) | ![六排石板瓦](docs/Canopy.png) |
+| 284 个顶点 · 564 个三角形 | 92 个顶点 · 180 个三角形 | 38 个顶点 · 72 个三角形 |
+
+在重复细节之前，用与参考图相同的视角对比白模。以下示例在门板上取九个点检测通道，并将门向外每次旋转一度，检查是否接触墙体。请根据模型调整局部轴、检测深度、转轴和角度。
+
+在本地打开 `patterns.html` 即可旋转网格，切换颜色、边线和 UV 接缝视图，并比较尺寸变化。每个版本都附带可用的 Python 代码。添加 `--lang ko` 可默认使用韩语。
+
+```sh
+python prop-maker/scripts/patterns.py --list
+python prop-maker/scripts/patterns.py --show panel_profile
+python prop-maker/scripts/patterns.py --gallery ./patterns.html
+python prop-maker/scripts/make.py --recipe prop-maker/assets/canopy.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/portal.py --out ./portal --size 2048
+blender --background --disable-autoexec ./portal/Blender/portal.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --body Portal_Body --moving Portal_Leaf --opening Portal_Leaf Y .5 --swing Portal_Leaf Z -90
+```
+
 ## 静态道具的 UV
 
-`Kit(..., unwrap=True)` 会检查每个刚性部件是否构成单一闭合壳体。Blender 沿预先标记的接缝展开 UV，检查 UV 岛是否翻转或重叠，再将颜色和法线信息转移到同一个 UV0 通道。
+两种 UV 模式都要求每个刚性部件形成一个闭合壳体。默认沿接缝展开 UV，检测翻转和重叠后，将颜色和法线转移到 UV0。要复用旧版平铺纹理，请设置 `unwrap=False`。Blender 文件内嵌 BaseColor、Normal 和 ORM 贴图。
 
 ![印刷工坊共用图集中的 UV 岛](docs/Workshop.svg)
 

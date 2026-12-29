@@ -7,6 +7,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1] / "prop-maker"
 sys.path[:0] = [str(ROOT/"scripts"), str(ROOT/"assets")]
 import flat_six
+from geometry import cross, dot, sub
 
 
 class FlatSixTests(unittest.TestCase):
@@ -45,6 +46,15 @@ class FlatSixTests(unittest.TestCase):
             x,y,z = [sum(c)/4 for c in zip(*(p.verts[i] for i in face))]
             stacks[x>0,round(z/.19)] += 1
         self.assertEqual(stacks, {(side,k):48 for side in (True,False) for k in (-1,0,1)})
+
+    def test_flange_quads_accept_either_diagonal(self):
+        for face in self.body.faces:
+            if len(face)!=4:
+                continue
+            p = [self.body.verts[i] for i in face]
+            normals = [cross(sub(p[(i+1)%4],v),sub(p[i-1],v)) for i,v in enumerate(p)]
+            for a,b in zip(normals,normals[1:]+normals[:1]):
+                self.assertGreater(dot(a,b),0,face)
 
     def test_bearing_continues_into_the_pulley_without_a_cap(self):
         p = self.body

@@ -1,7 +1,7 @@
 ---
 name: prop-maker
 license: MIT
-description: Create and optimize 3D game props and modular sets. Use for Blender modeling, hard-surface topology, connected meshes, joints, overlap checks, OBJ drafts, PBR atlases, weathering, FBX or GLB export and Unity URP prefabs. 게임 프랍 제작, 엣지 흐름 설계와 메시 최적화. ゲーム小物の3Dモデリング。游戏道具建模。Modelado de objetos 3D para videojuegos.
+description: Create and optimize 3D game props and modular sets from measurements or references. Use for Blender modeling, reusable topology patterns, connected meshes, joints, overlap checks, OBJ drafts, PBR atlases, weathering, FBX or GLB export and Unity URP prefabs. 게임 프랍 제작, 엣지 흐름 설계와 메시 최적화. ゲーム小物の3Dモデリング。游戏道具建模。Modelado de objetos 3D para videojuegos.
 ---
 
 # Prop-Maker
@@ -16,6 +16,19 @@ For “Make a flat-six engine,” ask “Should the engine be static, have a pul
 
 Use an existing answer in the brief or conversation. Skip the question for an explicitly static prop, a clear motion request or an object with no plausible moving parts. If only part of the motion is specified, ask only about unresolved choices that change the build. A request for a usable pivot alone does not call for animation.
 
+## Match the reference and choose patterns
+
+1. Inspect the actual reference. Record the camera angle, outer proportions, major breaks in the outline, openings and parts that overlap in projection. Mark the inferred depths and hidden faces. If the image is unavailable, limit the review to observable geometry and materials.
+2. Read the [pattern library](references/patterns.md) before drafting a custom feature. Match the shape of the boundary and its motion. Reuse the tested code from `patterns` when it fits. Keep the reference dimensions, materials and character in the new recipe. In a native editor, follow the same loop order and termination. If nothing fits, design and check a new section locally.
+
+```sh
+python "<skill>/scripts/patterns.py" --list
+python "<skill>/scripts/patterns.py" --show panel_profile
+python "<skill>/scripts/patterns.py" --gallery "<new-gallery>.html"
+```
+
+Use the optional offline gallery to compare dimensions, edges and UV seams before choosing a pattern. It displays source meshes and includes the recipe for each variant. Add `--lang ko` for Korean.
+
 ## Plan the mesh before creating geometry
 
 Record the agreed motion and a short plan in the recipe or work notes **before the first primitive**, including when working directly in Blender.
@@ -23,6 +36,8 @@ Record the agreed motion and a short plan in the recipe or work notes **before t
 1. **Motion.** Start with one connected, closed body. List each confirmed motion, its pivot, axis and clearance. Allow one additional connected mesh per moving group. Everything that travels together belongs to that group. A static prop has one mesh unless the user needs separate pieces. Keep genuinely independent props as placements.
 2. **Edge flow.** Trace the main section through every branch. Mark the opening, vertex count, turning points, loop termination and UV cuts. Resolve count changes on flat faces. Use the same vertex indices along shared boundaries. A UV seam, material boundary or repeated detail does not require another object.
 3. **Repetition.** Build and inspect one attachment in wireframe before repeating it. For fins, ribs and treads, extend the parent surface through the root, outer edge and return. Repeat that profile with an open end. Remove buried caps. Joining boxes, parenting or instancing leaves their surfaces disconnected. Never hide a split with an internal bridge or indiscriminate welding.
+
+Compare the untextured blockout with the reference at the same angle and framing before repeating details. On a building, check the ridge, roof pitch, overhangs and window setbacks. Look from the side and into the openings. Resolve silhouette and depth errors before adding trim, shingles, bolts or weathering.
 
 **Keep detail local.** Trace one edge from each dense feature into the adjacent surface. For a wheel opening, run the supporting loops around the arch. Reduce their count on the flatter part of the fender before reaching the hood or trunk. Preserve the shoulder line and panel gaps. A full-body sweep can carry dozens of unnecessary cuts across a gently curved panel. Inspect a wireframe alongside a smooth, untextured view under grazing light. A manifold check alone cannot judge the flow.
 
@@ -56,7 +71,7 @@ python "<skill>/scripts/make.py" --recipe "<recipe>.py" --draft-obj --out "<new-
 blender --background --factory-startup -t 4 --python-exit-code 1 --python "<skill>/scripts/make.py" -- --recipe "<recipe>.py" --out "<new-output>" --size 4096
 ```
 
-Run validation before export. Fix the source if a check fails. Legacy tile mode skips the topology checks. The OBJ draft retains faces, meter-scale positions and basic MTL colors. Keep pairs together. It omits pivot metadata, UVs, PBR textures and layouts. The full Blender build checks each mesh for self-intersections and the atlas for overlapping or flipped UVs. Add `--skip-render` to skip only the preview renders.
+Run validation before export. Both UV modes check topology. The default `unwrap=True` also checks the baked atlas for overlapping or flipped UVs in Blender. Use `unwrap=False` only for intentional tile reuse. The Blender build checks each mesh for self-intersections and packs the three PBR images into the editable file. Add `--skip-render` to skip preview renders. The OBJ draft retains faces, metre-scale positions and basic MTL colors. Keep each OBJ beside its MTL. Drafts omit pivot metadata, UVs, PBR textures and layouts.
 
 4. For Unity prefabs, follow [URP import](references/unity.md) and respect existing importer rules. Change gameplay logic, colliders and scene placements only within the requested scope.
 
@@ -67,8 +82,11 @@ Run validation before export. Fix the source if a check fails. Legacy tile mode 
 
 ```sh
 blender --background --disable-autoexec "<model>.blend" --python-exit-code 1 --python "<skill>/scripts/check_blend.py" -- --collection "FlatSix" --body "FlatSix"
+blender --background --disable-autoexec "<portal>.blend" --python-exit-code 1 --python "<skill>/scripts/check_blend.py" -- --body Portal_Body --moving Portal_Leaf --opening Portal_Leaf Y 0.5 --swing Portal_Leaf Z -90
 ```
 
+- Check intended passages through the wall. For a closed door, `--opening` samples nine rays along the leaf's local normal and `--swing` samples its rotation against the body. Use the actual Blender axes, depth and signed travel. Inspect the jambs and test the user's clearance envelope separately. A decorative solid panel needs no passage check.
+- State which patterns you used and which dimensions or boundaries changed. Match the relevant checks in the library. When auditing an existing file, preserve it, report disconnected shells within each object and identify missing images. Distinguish measured faults from choices that depend on use.
 - Report planned and actual meshes, shells per mesh and any unverified motion. Both paths test 3D edge overlap in the assembled pose. Joint metadata describes pivots and axes. If the user asks for animation, create and verify it separately in the requested format. The bundled exporter produces static geometry.
 - Inspect the actual output. Use `index.html` for full builds. Check pivots, contact, clearance, shading and the intended orientation of wall and ceiling mounts.
 - Check linked selection in Blender and inspect `UV/` for distortion, excess splits, padding and scale. Check normal direction across seams and color bleed. Keep authored seams in the editable source.

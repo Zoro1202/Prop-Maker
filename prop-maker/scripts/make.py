@@ -295,9 +295,14 @@ def export_board(templates, rows, key, dest, individual=False):
         for row in rows:
             for part, (_, data, _) in zip(row["parts"], templates[row["id"]], strict=True):
                 row["topology"][part]["glbVertices"] = exported_vertices[data.name]
+    # Preserve the original PNG bytes for standalone .blend delivery. FBX and
+    # Unity still use the external maps. A layout can reuse the packed images.
     for image in bpy.data.images:
-        if image.source == "FILE" and image.filepath:
-            image.filepath = "//../Textures/" + Path(image.filepath).name
+        if image.source == "FILE" and image.filepath and not image.packed_file:
+            filename = Path(image.filepath).name
+            png = (dest / "Textures" / filename).read_bytes()
+            image.filepath_raw = "//../Textures/" + filename
+            image.pack(data=png, data_len=len(png))
     bpy.ops.object.select_all(action="DESELECT")
     lo, hi = extent(result)
     for screen in bpy.data.screens:
@@ -318,13 +323,13 @@ def export_board(templates, rows, key, dest, individual=False):
 
 def prepare_models(kit, manifest, args, temp):
     """Unwrap and bake each family once, using each shared mesh just once."""
+    import seam_uv
     templates = {key: [] for key in kit.props}
     assets = {r["id"]:r for r in manifest["assets"]}
     for row in manifest["atlases"]:
         name = row["id"]
         palette = kit.palettes[name]
         if kit.unwrap:
-            import seam_uv
             import rebake
             source, tiles = atlas.source_tiles(palette, args.size, args.seed)
         else:
@@ -344,6 +349,8 @@ def prepare_models(kit, manifest, args, temp):
                 templates[prop.key].append((obj_name, data, world(part.pivot)))
                 reports.append((data,assets[prop.key]["topology"][part.name]))
         meshes = list(shared.values())
+        for mesh in meshes:
+            seam_uv.check_intersections(mesh)
         if kit.unwrap:
             if not meshes:
                 raise ValueError(f"Unused UV family {name}")
@@ -385,10 +392,8 @@ def build(args):
     manifest = kit.manifest(args.size)
     print("RECIPE", kit.slug, len(kit.props), "assets", len(kit.clusters), "layouts", flush=True)
     if args.validate_only:
-        if kit.unwrap:
-            print("Checked joints, closed shells, 3D edge overlaps and T-junctions. Blender checks UV0 during export.")
-        else:
-            print("Legacy tile mode skips rigid-body and edge checks. Use Kit(..., unwrap=True) for new props.")
+        print("Checked joints, closed shells, 3D edge overlaps and T-junctions.")
+        print("Blender checks UV0 during export." if kit.unwrap else "Tile mode reuses UVs.")
         for row in manifest["assets"]:
             tiles = ", ".join(row["normalDetails"]) or "-"
             print(row["id"], row["size"], row["triangles"], "triangles | detail tiles", tiles)

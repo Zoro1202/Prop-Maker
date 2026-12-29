@@ -110,9 +110,31 @@ Blender에서 직접 만든 파일은 [메시 검사기](prop-maker/scripts/chec
 blender --background --disable-autoexec ./flat-six/Blender/flat-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection FlatSix --body FlatSix
 ```
 
+## 메시 패턴 라이브러리
+
+[패턴 사용법](prop-maker/references/patterns.md)에서 필요한 구조를 골라 레퍼런스의 치수에 맞춥니다. 아치형 통로, 계단식 지붕, 사각 단면, 전선 감기, 방열핀, 엣지 수가 다른 두 단면의 연결을 지원합니다. 안으로 들어간 창틀과 밖으로 돌출된 서랍 손잡이에는 같은 사각 단면 패턴을 씁니다.
+
+| [ArchedOpening](prop-maker/assets/portal.py) | [panel_profile](prop-maker/assets/sash.py) | [roof_courses](prop-maker/assets/canopy.py) |
+| --- | --- | --- |
+| ![아치형 통로와 여닫이문](docs/PortalOpen.png) | ![안으로 들어간 고정창](docs/Sash.png) | ![슬레이트 지붕 6단](docs/Canopy.png) |
+| 정점 284개 · 삼각형 564개 | 정점 92개 · 삼각형 180개 | 정점 38개 · 삼각형 72개 |
+
+반복 디테일을 넣기 전에 무채색 모델과 레퍼런스를 같은 각도에서 비교합니다. 아래 예제는 문 뒤의 9곳을 검사하고 문짝을 바깥으로 1도씩 돌려 벽과 닿는지 확인합니다. 다른 모델에서는 문짝의 로컬 축, 검사 깊이, 회전축과 각도를 맞춰 주세요.
+
+`patterns.html`을 열면 모델을 회전하면서 색상, 엣지, UV 심을 바꿔 볼 수 있습니다. 치수를 선택하면 해당 모델의 정점 수와 제작 코드가 표시됩니다. 처음부터 한국어로 열려면 갤러리 생성 명령에 `--lang ko`를 붙이세요.
+
+```sh
+python prop-maker/scripts/patterns.py --list
+python prop-maker/scripts/patterns.py --show panel_profile
+python prop-maker/scripts/patterns.py --gallery ./patterns.html
+python prop-maker/scripts/make.py --recipe prop-maker/assets/canopy.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/portal.py --out ./portal --size 2048
+blender --background --disable-autoexec ./portal/Blender/portal.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --body Portal_Body --moving Portal_Leaf --opening Portal_Leaf Y .5 --swing Portal_Leaf Z -90
+```
+
 ## 정적 소품의 UV
 
-`Kit(..., unwrap=True)`는 고정된 부품마다 닫힌 셸이 하나인지 확인합니다. Blender에서 심을 따라 펼치고 UV 섬의 뒤집힘과 겹침을 검사한 뒤 색상과 노멀을 UV0 한 채널로 옮깁니다.
+UV 방식에 관계없이 함께 움직이는 각 부품은 하나의 닫힌 셸이어야 합니다. 기본값은 심을 따라 UV를 펼치고 UV 섬의 뒤집힘과 겹침을 검사한 뒤 색상과 노멀을 UV0로 옮깁니다. 기존 타일을 반복하려면 `unwrap=False`를 지정합니다. Blender 파일에는 BaseColor, Normal, ORM 텍스처가 내장됩니다.
 
 ![인쇄 공방의 공용 아틀라스에 배치한 UV 섬](docs/Workshop.svg)
 

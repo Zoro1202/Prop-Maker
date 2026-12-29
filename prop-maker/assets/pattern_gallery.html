@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Prop-Maker · Pattern library</title>
+<style>
+:root{--paper:#f3f3ef;--ink:#242928;--muted:#59645f;--line:#d3d7d0;--accent:#095e52;--orange:#ffab68;
+--mono:ui-monospace,"Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box}
+body{background:var(--paper);margin:0;color:var(--ink);font:15px/1.55 system-ui,"Malgun Gothic",sans-serif}
+button,input,summary{cursor:pointer;font:inherit;color:inherit}
+button{padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:#fff}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+button:focus-visible,summary:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid #ef984d;outline-offset:3px}
+[hidden]{display:none!important}
+header,.brand,.row,.tools,nav button,#sizes,.switch,summary{display:flex;align-items:center}
+header,.row,summary{justify-content:space-between;gap:12px}
+header{padding:20px 0;margin-bottom:26px;border-bottom:1px solid var(--line)}
+.brand{gap:12px;letter-spacing:-.04em;font-size:20px;font-weight:730}
+.brand svg{width:35px;height:35px}
+.brand small{font-weight:450;border-left:1px solid #bcc5be;padding-left:14px;font-size:15px;color:var(--muted)}
+main{width:min(1450px,95%);margin:auto;padding-bottom:28px}
+.layout{display:grid;grid-template-columns:236px minmax(0,1fr) 272px;gap:clamp(14px,2vw,32px);align-items:start}
+.kicker,.id,code,.stats b,.angle,.num,#sizes button,.watermark{font-family:var(--mono)}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 13px}
+nav button{gap:12px;background:transparent;text-align:left;border-color:transparent;width:100%;padding:16px 10px;border-radius:8px}
+nav button .num{display:grid;place-items:center;width:30px;aspect-ratio:1;border-radius:50%;border:1px solid #b5bdb8;font-size:12px}
+nav button[aria-pressed=true]{background:#203e3b;border-color:#203e3b}
+nav button[aria-pressed=true] .num{color:#203e3b;background:#afe1cb;border-color:#afe1cb}
+nav .id{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+nav button[aria-pressed=true] .id{color:#c1dbd3}
+h1{font-size:clamp(23px,2.1vw,31px);margin:0;line-height:1.25;letter-spacing:-.04em}
+h2{margin:0 0 5px;font-size:17px;letter-spacing:-.025em}
+p{margin:0;color:var(--muted)}
+.tools,#sizes,.switch{gap:5px;flex-wrap:wrap}
+.tools button,.switch button,#sizes button,header button{font-size:13px}
+.head{min-height:45px;margin-bottom:13px;flex-wrap:wrap}
+.view{position:relative;isolation:isolate;overflow:hidden;border-radius:12px;background-color:#1e282e;
+background-image:linear-gradient(#aec3c80c 1px,transparent 1px),linear-gradient(90deg,#aec3c80c 1px,transparent 1px),radial-gradient(ellipse at 50% 45%,#35434a,#182127);
+background-size:29px 29px,29px 29px,100% 100%}
+canvas{display:block;width:100%;height:clamp(380px,57vh,720px);touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.watermark,.angle{position:absolute;color:#c3d3d3;font-size:12px;pointer-events:none;letter-spacing:.035em}
+.watermark{top:17px;left:18px}.angle{right:18px;bottom:14px}
+.hint{position:absolute;left:18px;bottom:14px;color:#bccfcc;font-size:12px;pointer-events:none}
+.zoom{position:absolute;right:14px;top:12px;display:flex;gap:4px}
+.zoom button{background:#182329cf;color:#eef4f4;border-color:#47555c;padding:4px 10px}
+.under{padding:14px 0 0;flex-wrap:wrap}
+#legend{font-size:13px;color:var(--muted)}#legend:before{display:inline-block;width:20px;margin-right:7px;border-top:3px solid #e67926;vertical-align:middle;content:""}
+aside{padding-top:4px}
+.panel{border-top:1px solid var(--line);margin-top:19px;padding-top:16px}
+aside p{font-size:14px;line-height:1.65;word-break:keep-all}
+#sizes button{flex:1;padding:8px 3px}
+#hinge{margin-top:16px}
+input[type=range]{accent-color:var(--accent);width:100%}
+.stats{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stats span{display:block;color:var(--muted);font-size:13px}
+.stats b{display:block;font-size:22px;font-weight:500}
+#dimension{font:14px var(--mono);margin:6px 0 0}
+details{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+summary{font-size:14px;font-weight:600}
+summary:after{content:"+";font-size:20px;font-weight:400}details[open] summary:after{content:"−"}
+pre{padding:15px;background:#e5e9e4;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 var(--mono)}
+.note{font-size:13px;margin-top:14px;max-width:77ch}
+@media(max-width:1140px){.layout{grid-template-columns:205px minmax(0,1fr)}aside{grid-column:2;display:grid;grid-template-columns:1fr 1fr;gap:14px}aside .panel{margin-top:0}aside .lead{grid-column:1/-1}.stats{gap:5px}nav button{gap:9px;padding:13px 6px}}
+@media(max-width:780px){main{width:94%}header{padding:13px 0;margin-bottom:14px}.brand small,.menu>.kicker,.hint{display:none}.layout{display:flex;flex-direction:column;align-items:stretch}
+nav{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}nav button{background:white;padding:9px 3px;font-size:12px;justify-content:center;text-align:center}nav .id,nav button .num{display:none}
+canvas{height:clamp(285px,45vh,500px)}.tools button,.switch button{padding:6px 9px}.head{min-height:auto}.under{gap:7px}aside{display:block}.panel{margin-top:13px!important}.angle{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="#13584c" stroke-width="2.3"><path d="M3 10 18 2 33 10 33 26 18 34 3 26Z M3 10 18 18 33 10M18 18V34M10.5 6 25.5 14 25.5 30M10.5 30V14L25.5 6"/></svg>Prop-Maker<small data-i="library"></small></div><button id="language" type="button"></button></header>
+<div class="layout">
+<section class="menu"><div class="kicker" data-i="index"></div><nav id="nav"></nav></section>
+<section>
+<div class="row head"><h1 id="title"></h1><div class="tools" id="modes"></div></div>
+<div class="view">
+<canvas id="scene" tabindex="0"></canvas>
+<div class="watermark" id="pattern"></div>
+<div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="reset" data-i="reset"></button><button id="plus" aria-label="Zoom in">+</button></div>
+<div class="hint" data-i="hint"></div><div class="angle" id="rotation"></div>
+</div>
+<div class="row under"><div class="switch" id="angles"></div><span id="legend" data-i="seams"></span></div>
+<details><summary data-i="recipe"></summary><pre id="code"></pre><p class="note" data-i="run"></p></details>
+</section>
+<aside>
+<div class="lead"><div class="kicker" data-i="inspect"></div><h2 id="focus"></h2><p id="description"></p></div>
+<div class="panel" id="choices"><div id="variants"><h2 id="measure"></h2><div id="sizes"></div></div>
+<div id="hinge"><div class="row"><label for="swing" data-i="swing"></label><output for="swing" id="degrees"></output></div><input id="swing" type="range" min="0" max="90" value="78"></div></div>
+<div class="panel"><h2 data-i="geometry"></h2><div id="dimension"></div><div class="stats" aria-live="polite">
+<div><span data-i="vertices"></span><b id="vertices"></b></div><div><span data-i="triangles"></span><b id="triangles"></b></div><div><span data-i="shells"></span><b id="shells"></b></div></div></div>
+<div class="panel"><p data-i="scope"></p></div>
+</aside>
+</div></main>
+<script type="application/json" id="data">__PATTERNS__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("data").textContent), names=Object.keys(data);
+const strings={
+  library:["Pattern library","메시 패턴 라이브러리"],index:["06 patterns","패턴 6종"],reset:["Reset","초기화"],
+  hint:["Drag to orbit · Scroll to zoom · Shift + drag to pan","드래그로 회전 · 휠로 확대 · Shift + 드래그로 이동"],seams:["UV seams","UV 심"],
+  recipe:["Python recipe","Python 제작 코드"],inspect:["What to inspect","확인할 부분"],
+  swing:["Hinge angle","문 열림 각도"],geometry:["Rest dimensions · XYZ","기본 자세 크기 · XYZ"],
+  vertices:["Vertices","정점"],triangles:["Triangles","삼각형"],shells:["Shells","셸"],
+  run:["Save as my_prop.py and run python prop-maker/scripts/make.py --recipe my_prop.py --validate-only. The reel belongs to the full print studio example.",
+       "my_prop.py로 저장하고 python prop-maker/scripts/make.py --recipe my_prop.py --validate-only 명령으로 검사합니다. 전선 릴의 제작 코드는 인쇄 공방 세트 전체를 불러옵니다."],
+  scope:["The viewer uses source polygons and base colors. Check baked details, contact and clearances in Blender.",
+         "원본 폴리곤과 기본 색상을 표시합니다. 노멀 맵의 세부 표현과 부품 간 간격은 Blender에서 확인합니다."]
+};
+const cards=[
+  [["Arched passage","아치형 통로"],["Clear width","통로 폭"],["Follow the reveal","문 안쪽의 연결"],
+   ["Open the leaf to expose the surface connecting both sides of the wall. Only the leaf has its own pivot.","문을 열어 벽의 앞뒤를 잇는 면을 확인합니다. 문짝에만 별도 회전축이 있습니다."]],
+  [["Roof courses","지붕 단차"],["Courses","지붕 단수"],["Inspect the eave","처마의 옆모습"],
+   ["Each course forms a step. The shallow joints between tiles are baked into the normal map and leave no extra edges here.","각 단의 높이 차이가 옆모습에 드러납니다. 기와 사이의 얕은 줄눈은 노멀 맵으로 처리해 원본에 추가 엣지가 없습니다."]],
+  [["Window frame","고정 창틀"],["Frame width","벽체 폭"],["Check the recess","창틀의 깊이"],
+   ["The outer moulding, centre mullion and two opaque panes belong to a single surface. Look along the wall to see the setback.","바깥 테두리와 가운데 기둥, 불투명 창 두 개가 하나의 표면으로 이어집니다. 옆으로 돌려 들어간 깊이를 살펴봅니다."]],
+  [["Cooling fins","방열핀"],["Fin count","방열핀 수"],["Trace one corner","모서리의 흐름"],
+   ["The same four rails pass through each fin and end at the gauge recess. Each fin adds 16 vertices. The printed scale is in the texture.","네 줄의 모서리가 각 핀을 거쳐 계기판 안쪽까지 이어집니다. 핀마다 정점 16개가 늘어납니다. 눈금은 텍스처에 있습니다."]],
+  [["Loop transition","엣지 루프 전환"],["",""],["Count the rails","단면의 정점 수"],
+   ["Four corners meet eight edges on each flange. The crank uses an eight to sixteen transition. Zoom in to inspect the flat joins.","실린더 연결부에서 모서리 4개가 엣지 8개로 이어집니다. 크랭크는 8개에서 16개로 바뀝니다. 확대해서 평평한 접합부를 보세요."]],
+  [["Wound cable","전선 감기"],["",""],["Find the tangent","전선이 풀리는 지점"],
+   ["Use the side view to separate the three windings. Follow the last turn into the hanging cable. Its end and the drum share one shell.","측면에서 세 번 감긴 전선의 간격을 확인합니다. 마지막 감김에서 접선을 따라 풀린 전선이 드럼과 하나의 셸을 이룹니다."]]
+];
+const canvas=$("scene"), ctx=canvas.getContext("2d",{willReadFrequently:true});
+let lang=Number(document.documentElement.lang==="ko"), current=0, chosen=1, mode=1;
+let yaw=0, tilt=0, zoom=1, panX=0,panY=0,request=0;
+const initial=[[-15,15],[35,32],[33,17],[42,23],[40,29],[36,14]];
+const sample=()=>data[names[current]][chosen];
+const t=pair=>pair[lang];
+function drawSoon(){
+  if(!request) request=requestAnimationFrame(()=>{request=0;render()});
+}
+function camera(pair){
+  [yaw,tilt]=pair;zoom=1;panX=panY=0;drawSoon();
+}
+function selector(id,labels,active,select){
+  $(id).replaceChildren(...labels.map((value,i)=>{
+    const btn=document.createElement("button");
+    btn.type="button";btn.setAttribute("aria-pressed",String(active===i));
+    btn.textContent=value;
+    btn.onclick=()=>{select(i);$(id).children[i].focus({preventScroll:true})};
+    return btn;
+  }));
+}
+function controls(){
+  document.documentElement.lang=lang?"ko":"en";
+  for(const el of document.querySelectorAll("[data-i]"))el.textContent=t(strings[el.dataset.i]);
+  $("language").textContent=lang?"English":"한국어";
+  selector("nav",cards.map(c=>t(c[0])),current,i=>{
+    current=i;chosen=Math.floor(data[names[i]].length/2);camera(initial[i]);controls();
+  });
+  [...$("nav").children].forEach((btn,i)=>{
+    const num=document.createElement("span"),box=document.createElement("strong"),id=document.createElement("span");
+    num.className="num";num.textContent="0"+(i+1);id.className="id";id.textContent=names[i];
+    box.textContent=btn.textContent;box.append(id);btn.replaceChildren(num,box);
+  });
+  selector("modes",t([["Color","Edges","UV seams"],["색상","엣지","UV 심"]]),mode,i=>{mode=i;controls()});
+  selector("angles",t([["Front","Oblique","Side","Top"],["정면","사선","측면","위"]]),-1,
+           i=>camera([[0,0],initial[current],[90,0],[0,90]][i]));
+  const row=cards[current], all=data[names[current]], item=sample();
+  $("title").textContent=t(row[0]);$("pattern").textContent=names[current];
+  canvas.setAttribute("aria-label",t(row[0])+" · "+t(strings.hint));
+  $("focus").textContent=t(row[2]);$("description").textContent=t(row[3]);
+  $("measure").textContent=t(row[1]);$("choices").hidden=all.length===1;
+  selector("sizes",all.map(s=>s.label),chosen,i=>{chosen=i;controls()});
+  $("hinge").hidden=current!==0;$("legend").hidden=mode!==2;
+  for(const key of ["vertices","triangles"])$(key).textContent=item[key].toLocaleString("en-US");
+  $("shells").textContent=item.parts.length;
+  $("dimension").textContent=item.dimensions.join(" × ")+" m";
+  $("code").textContent=item.recipe;
+  drawSoon();
+}
+function scaleBy(factor){zoom=Math.max(.45,Math.min(4,zoom*factor));drawSoon()}
+$("language").onclick=()=>{lang=1-lang;controls()};
+$("minus").onclick=()=>scaleBy(.8);
+$("plus").onclick=()=>scaleBy(1.25);
+$("reset").onclick=()=>{camera(initial[current]);$("swing").value=$("swing").defaultValue};
+$("swing").oninput=drawSoon;
+let drag=null;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,tilt,panX,panY,e.shiftKey];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
+  if(drag[6]){
+    panX=drag[4]+dx/canvas.clientWidth;panY=drag[5]+dy/canvas.clientHeight;
+  }else{
+    yaw=drag[2]+.46*dx;
+    tilt=Math.max(-90,Math.min(90,drag[3]+.46*dy));
+  }
+  drawSoon();
+};
+canvas.onlostpointercapture=()=>{drag=null};
+canvas.addEventListener("wheel",e=>{e.preventDefault();scaleBy(e.deltaY>0 ? .91 : 1.1)},{passive:false});
+canvas.onkeydown=e=>{
+  const key=e.key;
+  if(key==="ArrowLeft")yaw-=10;
+  else if(key==="ArrowRight")yaw+=10;
+  else if(key==="ArrowDown")tilt=Math.min(90,tilt+10);
+  else if(key==="ArrowUp")tilt=Math.max(-90,tilt-10);
+  else if(key==="+"||key==="=")scaleBy(1.25);
+  else if(key==="-")scaleBy(.8);
+  else if(key==="Home")camera(initial[current]);
+  else return;
+  e.preventDefault();drawSoon();
+};
+
+// Orthographic projection with a software depth buffer. Draw original edges
+// separately so triangle diagonals never disguise the authored loops.
+const radians=Math.PI/180;
+function project(item,W,H){
+  const a=yaw*radians,b=tilt*radians,c=Number($("swing").value)*radians;
+  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  const cc=Math.cos(c),sc=Math.sin(c);
+  let l=Infinity,r=-Infinity,t=Infinity,d=-Infinity;
+  const pts=item.parts.map((p,k)=>p.vertices.map(([x,y,z])=>{
+    if(k && current===0)[x,z]=[x*cc+z*sc,z*cc-x*sc];
+    x+=p.pivot[0];y+=p.pivot[1];z+=p.pivot[2];
+    const h=x*sa-z*ca, px=x*ca+z*sa, py=h*sb-y*cb;
+    l=Math.min(l,px);r=Math.max(r,px);t=Math.min(t,py);d=Math.max(d,py);
+    return [px,py,h*cb+y*sb];
+  }));
+  const q=zoom*Math.min(.86*W/(r-l),.79*H/(d-t));
+  for(const group of pts)for(const p of group){
+    p[0]=W*(.5+panX)+q*(p[0]-(l+r)/2);
+    p[1]=H*(.5+panY)+q*(p[1]-(t+d)/2);p[2]*=q;
+  }
+  return pts;
+}
+function render(){
+  const ratio=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));
+  const W=Math.round(canvas.clientWidth*ratio), H=Math.round(canvas.clientHeight*ratio);
+  if(!W||!H)return;
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+  const item=sample(), points=project(item,W,H);
+  $("degrees").textContent=$("swing").value+"°";
+  $("rotation").textContent=Math.round(yaw%360)+"°  /  "+Math.round(tilt)+"°";
+  const img=ctx.createImageData(W,H), pixels=img.data;
+  const depth=new Float32Array(W*H).fill(-Infinity);
+  function triangle(a,b,c,color){
+    const x=b[0]-a[0], y=b[1]-a[1], z=b[2]-a[2], u=c[0]-a[0], v=c[1]-a[1], w=c[2]-a[2];
+    const nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u;
+    if(nz<=.00001)return;
+    const light=(-.32*nx-.7*ny+.64*nz)/Math.hypot(nx,ny,nz);
+    const intensity=.72+.44*Math.max(0,light)+.14*Math.min(0,light);
+    const base=mode===0?parseInt(color.slice(1),16):mode===1?0xd1dcd9:0x9baeb1;
+    const red=(base>>16)*intensity,green=(base>>8&255)*intensity,blue=(base&255)*intensity;
+    const x0=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0]))),x1=Math.min(W-1,Math.floor(Math.max(a[0],b[0],c[0])));
+    const y0=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1]))),y1=Math.min(H-1,Math.floor(Math.max(a[1],b[1],c[1])));
+    for(let j=y0;j<=y1;j++){
+      let s=((x0-a[0])*v-(j-a[1])*u)/nz,t=((j-a[1])*x-(x0-a[0])*y)/nz;
+      for(let i=x0;i<=x1;i++,s+=v/nz,t-=y/nz){
+        if(s<-.000001||t<-.000001||s+t>1.000001)continue;
+        const h=a[2]+s*z+t*w, k=i+W*j;
+        if(h<=depth[k])continue;
+        depth[k]=h;
+        pixels[4*k]=red;pixels[4*k+1]=green;pixels[4*k+2]=blue;pixels[4*k+3]=255;
+      }
+    }
+  }
+  item.parts.forEach((p,i)=>{
+    const pos=points[i];
+    p.faces.forEach((f,j)=>{
+      for(let k=2;k<f.length;k++)triangle(pos[f[0]],pos[f[k-1]],pos[f[k]],p.colors[j]);
+    });
+  });
+  ctx.putImageData(img,0,0);
+  if(!mode)return;
+  function line(a,b){
+    const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],n=Math.ceil(Math.max(Math.abs(x),Math.abs(y)));
+    if(!n)return;
+    let pen=false;
+    for(let i=0;i<=n;i++){
+      const X=a[0]+x*i/n,Y=a[1]+y*i/n, ix=Math.round(X),iy=Math.round(Y);
+      if(ix<0||iy<0||ix>=W||iy>=H||a[2]+z*i/n<depth[ix+W*iy]-1.15*ratio){pen=false;continue}
+      if(pen)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);
+      pen=true;
+    }
+  }
+  ctx.beginPath();
+  item.parts.forEach((p,i)=>{
+    const pos=points[i];
+    for(const f of p.faces)for(let k=0;k<f.length;k++){
+      const a=f[k],b=f[(k+1)%f.length];
+      if(a<b)line(pos[a],pos[b]);
+    }
+  });
+  ctx.strokeStyle=mode===1?"#243537":"#394c52";ctx.lineWidth=.95*ratio;ctx.stroke();
+  if(mode===2){
+    ctx.beginPath();
+    item.parts.forEach((p,i)=>{for(const [a,b] of p.seams)line(points[i][a],points[i][b])});
+    ctx.lineWidth=2*ratio;ctx.strokeStyle="#ff9a56";ctx.stroke();
+  }
+}
+new ResizeObserver(drawSoon).observe(canvas);
+camera(initial[0]);controls();
+</script></body></html>

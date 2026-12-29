@@ -1,6 +1,8 @@
 """A cabinet drawn from the perimeter of a single shell, including both side grips."""
 from math import cos, pi, sin
 
+from geometry import FRONT
+from patterns import panel_profile
 from surface import Surface
 
 
@@ -36,8 +38,6 @@ def _drawer(s, opening, y, h, paint):
         s.face(ids, mat, uv=[(.5+s.verts[i][0]/w, .5+(s.verts[i][1]-cy)/h) for i in ids])
 
     root = section(y, .434, h/2, -.284)
-    lip = section(y, .434, h/2, -.3025)
-    front = section(y, .427, h/2-.007, -.3095)
     # Terminate the two centre lines in the surrounding flat metal.
     for i, j in ((0,0), (3,2)):
         a,b,c = opening[i:i+3]
@@ -45,20 +45,14 @@ def _drawer(s, opening, y, h, paint):
         s.face([b,c,root[j+1]], "frame")
         s.face([b,root[j+1],root[j]], "frame")
         s.face([c,opening[(i+3)%6],root[(j+2)%4],root[j+1]], "frame")
-    s.bridge(root, lip, "enamel", cut=0)
-    s.bridge(lip, front, "enamel", cut=0)
+    front = panel_profile(s,root,FRONT,[(0,.0185,"enamel"),(.007,.0255,"enamel")])
     cy = y+.18*h
     base = section(cy, .345, .019, -.3095)
-    edge = section(cy, .345, .019, -.356)
-    grip = section(cy, .339, .013, -.362)
     for i in range(4):
         j = (i+1) % 4
         artwork([front[i], front[j], base[j], base[i]], paint, .854, h-.014, y)
-    s.bridge(base, edge, "black", cut=0)
-    s.bridge(edge, grip, "black", cut=0)
+    grip = panel_profile(s,base,FRONT,[(0,.0465,"black"),(.006,.0525,"black")])
     artwork(grip, "trim", .678, .026, cy)
-    for loop in (root, front, base, grip):
-        s.seam(loop, closed=True)
 
 
 def _rail(s, side, low, high):

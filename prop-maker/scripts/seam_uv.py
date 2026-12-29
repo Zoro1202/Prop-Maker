@@ -38,7 +38,6 @@ def unfold(meshes, size):
     objects = []
     bpy.ops.object.select_all(action="DESELECT")
     for mesh in meshes:
-        check_intersections(mesh)
         _mark_defaults(mesh)
         mesh.uv_layers.active.name = "Source"
         mesh.uv_layers.new(name="UVMap",do_init=False)

@@ -8,6 +8,7 @@ fin steps and the head. A second open panel turns upward into the intake.
 from math import cos, sin, tau
 
 from geometry import Kit
+from patterns import fin_stack, transition_2to1
 from surface import Surface
 
 
@@ -15,25 +16,16 @@ H = .148  # crank centre
 PITCH = .19
 
 
-def _double(s, outer, inner, mat):
-    """Terminate extra edges on the flat flange. Vertex 0 follows corner 0."""
-    assert len(inner) == 2*len(outer)
-    for i,a in enumerate(outer):
-        b = outer[(i+1)%len(outer)]
-        s.face([a, inner[2*i-1], inner[2*i]], mat)
-        s.face([a, b, inner[2*i+1], inner[2*i]], mat)
-    s.seam(inner, closed=True)
-
-
 def _intake(s, opening, sign, z):
     """A recessed throat with a rolled lip. Leave the head open at its root."""
     x = sum(s.verts[v][0] for v in opening)/4
     def circle(y, r):
+        # Centre each pair of octagon vertices on its matching socket side.
         return s.loop((x+sign*r*cos(a), y, z+r*sin(a))
-                      for a in ((i-1.5)*tau/8 for i in range(8)))
+                      for a in ((i-2.5)*tau/8 for i in range(8)))
 
     rim = circle(H+.089, .034)
-    _double(s, opening, rim, "alloy")
+    transition_2to1(s, opening, rim, "alloy")
     for y,r,metal,cut in [
         (.251,.034,"shadow",True), (.255,.031,"edgeTrim",False),
         (.306,.034,"bronze",False), (.335,.046,"bronze",True),
@@ -50,18 +42,18 @@ def _intake(s, opening, sign, z):
 
 
 def _barrel(s, opening, sign, z):
-    def ring(x, w, h, c):
-        return s.loop((sign*x, H+v, z+u) for u,v in (
+    def profile(x, w, h, c):
+        return [(sign*x, H+v, z+u) for u,v in (
             (-w+c,-h),(w-c,-h),(w,-h+c),(w,h-c),
-            (w-c,h),(-w+c,h),(-w,h-c),(-w,-h+c)))
+            (w-c,h),(-w+c,h),(-w,h-c),(-w,-h+c))]
 
-    rim = ring(.114,.072,.077,.018)
-    _double(s, opening, rim, "cast")
+    rim = s.loop(profile(.114,.072,.077,.018))
+    transition_2to1(s, opening, rim, "cast")
 
-    def step(x, w, h, c, mat, *, port=False, smooth=False):
+    def step(x, w, h, c, mat, *, port=False):
         nonlocal rim
-        nxt = ring(x,w,h,c)
-        s.bridge(rim, nxt, mat, skip=(4,) if port else (), cut=0, smooth=smooth)
+        nxt = s.loop(profile(x,w,h,c))
+        s.bridge(rim, nxt, mat, skip=(4,) if port else (), cut=0)
         if port:
             socket = [rim[5], nxt[5], nxt[4], rim[4]]
             s.seam(socket, closed=True)
@@ -70,17 +62,9 @@ def _barrel(s, opening, sign, z):
 
     step(.128,.072,.077,.018,"alloy")
     step(.134,.056,.059,.012,"cast")
-    s.seam(rim, closed=True)
-    # Core -> shoulder -> outer edge -> return. Each step reuses the previous
-    # eight vertices. Open one UV strip along the underside. Broad corner
-    # cuts limit the skew between the smaller and larger sections.
-    for i in range(6):
-        a = .143 + i*.021
-        step(a,      .056,.059,.012,"shadow")
-        step(a,      .079,.083,.020,"alloy",smooth=True)
-        step(a+.006, .079,.083,.020,"finEdge")
-        step(a+.006, .056,.059,.012,"alloy",smooth=True)
-    s.seam(rim, closed=True)
+    rim = fin_stack(s,rim,profile(.134,.079,.083,.020),(sign,0,0),
+                    count=6,lead=.009,pitch=.021,thickness=.006,
+                    core="shadow",shoulder="alloy",edge="finEdge")
     step(.265,.056,.059,.012,"shadow")
     step(.265,.081,.086,.015,"cast")
     step(.274,.084,.089,.015,"alloy")
@@ -103,7 +87,7 @@ def _crank(s, panel):
                       for a in ((i-4.5)*tau/16 for i in range(16)))
 
     rim = circle(.304,.095)
-    _double(s,panel,rim,"cast")
+    transition_2to1(s,panel,rim,"cast")
     for d,r,m in [
         (.314,.095,"alloy"),(.322,.087,"cast"),(.322,.051,"cast"),
         (.327,.051,"edgeTrim"),(.327,.026,"shadow"),

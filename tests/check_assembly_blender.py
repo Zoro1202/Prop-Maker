@@ -57,6 +57,67 @@ class NativeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "isolated vertex"):
             self.check()
 
+    def test_opening_probe_is_optional_and_respects_the_leaf_transform(self):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(1.4,0,0))
+        leaf = bpy.context.object
+        leaf.name = "Leaf"
+        leaf.scale = (1,.06,1)
+        leaf.rotation_euler.z = 1.5707963267948966
+        self.check(["Leaf"])  # A decorative panel may have a solid backing.
+        def probe(depth):
+            audit(bpy.context.scene.objects, "Block", ["Leaf"], openings=[("Leaf","Y",depth)])
+        probe(.25)
+        with self.assertRaisesRegex(ValueError, "Leaf.*9/9.*Block"):
+            probe(.6)
+        leaf.location.y = 2
+        probe(.6)
+
+    def test_opening_must_identify_a_moving_part_and_a_positive_depth(self):
+        bpy.ops.mesh.primitive_cube_add(size=.5, location=(2,0,0))
+        bpy.context.object.name = "Door"
+        for opening in (("Panel","Y",.5),("Block","Y",.5),("Door","Q",.5),("Door","X",0)):
+            with self.subTest(opening=opening), self.assertRaises(ValueError):
+                audit(bpy.context.scene.objects, "Block", ["Door"], openings=[opening])
+
+    def test_swing_uses_pivot_and_intermediate_angles_without_mutating_the_leaf(self):
+        # The body sits north-east of the pivot. Both ends are clear.
+        self.body.scale = (.11,.11,.11)
+        self.body.location = (1,1,0)
+        bpy.ops.mesh.primitive_cube_add(size=2)
+        leaf = bpy.context.object
+        leaf.name = "Gate"
+        for v in leaf.data.vertices:
+            v.co.x += 1
+        leaf.scale = (1,.04,.5)
+        def swing(axis,degrees):
+            audit(bpy.context.scene.objects,"Block",["Gate"],swings=[("Gate",axis,degrees)])
+        swing("Z",-90)
+        with self.assertRaisesRegex(ValueError,"Gate.*Block.*degrees"):
+            swing("Z",90)
+        for axis,angle in (("Q",45),("X",0),("Z",361),("Y",float("nan"))):
+            with self.assertRaises(ValueError):
+                swing(axis,angle)
+        self.assertEqual(tuple(leaf.rotation_euler),(0.,0.,0.))
+        self.assertAlmostEqual(leaf.scale.y,.04)
+
+    def test_all_broken_parts_and_missing_textures_are_reported_together(self):
+        self.body.modifiers.new("Unjoined", "ARRAY").count = 5
+        bpy.ops.mesh.primitive_cube_add(size=.5, location=(0,4,0))
+        door = bpy.context.object
+        door.name = "Door"
+        door.modifiers.new("Boards", "ARRAY").count = 3
+        material = bpy.data.materials.new("Paint")
+        material.use_nodes = True
+        image = bpy.data.images.new("UnpackedImage", width=8, height=8)
+        image.source = "FILE"
+        image.filepath = "//missing/Panel_Color.png"
+        material.node_tree.nodes.new("ShaderNodeTexImage").image = image
+        door.data.materials.append(material)
+        with self.assertRaises(ValueError) as caught:
+            self.check(["Door"])
+        for text in ("Block: 5", "Door: 3", "Panel_Color.png"):
+            self.assertIn(text, str(caught.exception))
+
 
 suite = unittest.defaultTestLoader.loadTestsFromTestCase(NativeTests)
 if not unittest.TextTestRunner().run(suite).wasSuccessful():

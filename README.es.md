@@ -110,9 +110,31 @@ Para revisar un archivo creado directamente en Blender, ejecuta el [verificador 
 blender --background --disable-autoexec ./flat-six/Blender/flat-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection FlatSix --body FlatSix
 ```
 
+## Patrones de malla reutilizables
+
+En la [biblioteca de patrones](prop-maker/references/patterns.md) puedes adaptar las dimensiones de seis estructuras a tu referencia. Incluye arcos, cubiertas escalonadas, perfiles rectangulares, cables enrollados, aletas de refrigeración y transiciones entre bucles con distinto número de vértices. Una ventana retranqueada y un tirador saliente usan el mismo perfil rectangular.
+
+| [ArchedOpening](prop-maker/assets/portal.py) | [panel_profile](prop-maker/assets/sash.py) | [roof_courses](prop-maker/assets/canopy.py) |
+| --- | --- | --- |
+| ![Arco con puerta abatible](docs/PortalOpen.png) | ![Ventana fija retranqueada](docs/Sash.png) | ![Seis hileras de pizarra](docs/Canopy.png) |
+| 284 vértices · 564 triángulos | 92 vértices · 180 triángulos | 38 vértices · 72 triángulos |
+
+Compara el modelo sin texturas y la referencia desde el mismo ángulo antes de repetir los detalles. El ejemplo comprueba el paso en nueve puntos y gira la puerta hacia fuera en incrementos de un grado para detectar contactos con el muro. Ajusta el eje local, la profundidad, el eje de giro y el ángulo según tu modelo.
+
+Abre `patterns.html` en tu equipo para girar las mallas, alternar entre colores, aristas y costuras UV y comparar distintas medidas. Cada variante incluye su código Python. Añade `--lang ko` para abrir la galería en coreano.
+
+```sh
+python prop-maker/scripts/patterns.py --list
+python prop-maker/scripts/patterns.py --show panel_profile
+python prop-maker/scripts/patterns.py --gallery ./patterns.html
+python prop-maker/scripts/make.py --recipe prop-maker/assets/canopy.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/portal.py --out ./portal --size 2048
+blender --background --disable-autoexec ./portal/Blender/portal.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --body Portal_Body --moving Portal_Leaf --opening Portal_Leaf Y .5 --swing Portal_Leaf Z -90
+```
+
 ## Coordenadas UV de los objetos estáticos
 
-`Kit(..., unwrap=True)` comprueba que cada pieza rígida forme una única superficie cerrada. Blender despliega las UV por las costuras marcadas, comprueba si hay islas invertidas o superpuestas y transfiere los colores y las normales a un único canal UV0.
+Ambos modos UV exigen una sola superficie cerrada por pieza rígida. De forma predeterminada, Blender despliega las UV por las costuras, comprueba si hay islas invertidas o superpuestas y transfiere los colores y las normales a UV0. Usa `unwrap=False` para repetir los mosaicos anteriores. Los archivos de Blender incorporan las texturas BaseColor, Normal y ORM.
 
 ![Islas UV del atlas compartido del taller de imprenta](docs/Workshop.svg)
 

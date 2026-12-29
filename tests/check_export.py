@@ -1,8 +1,10 @@
 """Run under Blender 4.5 with -- PATH_TO_PRINTSHOP_OUTPUT. Read-only."""
 import json
 from pathlib import Path
+import shutil
 import struct
 import sys
+import tempfile
 
 import bpy
 import bmesh
@@ -63,3 +65,21 @@ for pack in ("printshop","Layouts"):
                 position = primitives[0]["attributes"]["POSITION"]
                 assert stats["glbVertices"] == glb["accessors"][position]["count"], name
 print(f'PASS {len(meshes)} connected meshes, {row["uvIslands"]} UV islands, {row["uvArea"]:.1%} coverage')
+
+# A recipient may receive only the editable Blender file.
+with tempfile.TemporaryDirectory() as tmp:
+    standalone = Path(tmp)/"only"
+    standalone.mkdir()
+    for pack in ("printshop", "Layouts"):
+        target = standalone/(pack+".blend")
+        shutil.copyfile(root/"Blender"/target.name, target)
+        bpy.ops.wm.open_mainfile(filepath=str(target))
+        images = [i for i in bpy.data.images if i.source=="FILE" and i.filepath]
+        assert len(images)==3
+        for image in images:
+            assert image.filepath.startswith("//")
+            assert not Path(bpy.path.abspath(image.filepath)).is_file()
+            assert image.packed_file, image.name
+            assert image.packed_file.data == (root/"Textures"/Path(image.filepath).name).read_bytes()
+            assert tuple(image.size) == (row["size"],row["size"])
+        print(f"PASS {pack} reopens with all three PBR images embedded")

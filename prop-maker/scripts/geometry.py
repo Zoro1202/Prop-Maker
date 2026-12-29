@@ -451,7 +451,7 @@ def place(key,position=ZERO,yaw=0,scale=1):
 
 
 class Kit:
-    def __init__(self,slug,title,*,unwrap=False):
+    def __init__(self,slug,title,*,unwrap=True):
         self.slug=identifier(slug,True)
         self.title=str(title)
         self.unwrap=unwrap
@@ -485,26 +485,30 @@ class Kit:
         self.clusters.append(dict(id=key,ko=str(label),mount=mount,
                                   view=list(unit(point(view))),items=list(items)))
 
+    def _check_geometry(self):
+        """UV mapping never changes which surfaces must be connected."""
+        from surface import check_edges, check_surface
+        checked=set()
+        for p in self.props.values():
+            for part in p.parts:
+                name=f"{p.key}/{part.name}"
+                if part is not p and not part.joint:
+                    raise ValueError(f"{name}: missing joint. Extend the body's open loops for fixed "
+                                     "features. Declare a joint only for independent motion.")
+                if id(part.verts) in checked:
+                    continue
+                checked.add(id(part.verts))
+                if part.components!=1 or part.patches:
+                    raise ValueError(f"{name}: {part.components} closed shells, {part.patches} open patches. "
+                                     "Build one continuous shell with shared boundary indices.")
+                check_surface(part.verts,part.faces,part.seams,name)
+            # Shared meshes can still collide when placed at different pivots.
+            check_edges((f"{p.key}/{part.name}", [add(v,part.pivot) for v in part.verts], part.faces)
+                        for part in p.parts)
+
     def manifest(self,size):
         if not self.props:raise ValueError('No props in the recipe')
-        if self.unwrap:
-            from surface import check_edges, check_surface
-            checked=set()
-            for p in self.props.values():
-                for part in p.parts:
-                    name=f"{p.key}/{part.name}"
-                    if part is not p and not part.joint:
-                        raise ValueError(f"{name}: missing joint. Extend the body's open loops for fixed "
-                                         "features. Declare a joint only for independent motion.")
-                    if id(part.verts) in checked:
-                        continue
-                    checked.add(id(part.verts))
-                    if part.components!=1 or part.patches:
-                        raise ValueError(f"{name}: build one closed shell before unwrapping")
-                    check_surface(part.verts,part.faces,part.seams,name)
-                # Shared meshes can still collide when placed at different pivots.
-                check_edges((f"{p.key}/{part.name}", [add(v,part.pivot) for v in part.verts], part.faces)
-                            for part in p.parts)
+        self._check_geometry()
         detailed={}
         for family,palette in self.palettes.items():
             detailed[family]=set()

@@ -110,9 +110,31 @@ For a Blender file made outside the recipe system, run the [mesh checker](prop-m
 blender --background --disable-autoexec ./flat-six/Blender/flat-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection FlatSix --body FlatSix
 ```
 
+## Reusable mesh patterns
+
+Use the [pattern library](prop-maker/references/patterns.md) to fit an existing edge flow to new dimensions. It includes arched passages, stepped roofs, rectangular profiles, cable windings, cooling fins and transitions between loop counts. The same rectangular profile forms a recessed window and a projecting drawer pull.
+
+| [ArchedOpening](prop-maker/assets/portal.py) | [panel_profile](prop-maker/assets/sash.py) | [roof_courses](prop-maker/assets/canopy.py) |
+| --- | --- | --- |
+| ![Passage and hinged leaf](docs/PortalOpen.png) | ![Recessed window](docs/Sash.png) | ![Six slate courses](docs/Canopy.png) |
+| 284 vertices · 564 triangles | 92 vertices · 180 triangles | 38 vertices · 72 triangles |
+
+Compare the untextured shape to the reference from the same angle before adding repeated detail. This example checks nine lines through the wall and rotates the leaf outward in one-degree steps. Change the normal, depth, pivot axis and angle to match your own asset.
+
+Open `patterns.html` locally to rotate the source meshes, switch between colors, edges and UV seams, and compare different dimensions. The gallery includes a Python recipe for each variant. Add `--lang ko` to start in Korean.
+
+```sh
+python prop-maker/scripts/patterns.py --list
+python prop-maker/scripts/patterns.py --show panel_profile
+python prop-maker/scripts/patterns.py --gallery ./patterns.html
+python prop-maker/scripts/make.py --recipe prop-maker/assets/canopy.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/portal.py --out ./portal --size 2048
+blender --background --disable-autoexec ./portal/Blender/portal.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --body Portal_Body --moving Portal_Leaf --opening Portal_Leaf Y .5 --swing Portal_Leaf Z -90
+```
+
 ## UVs for static props
 
-`Kit(..., unwrap=True)` checks that each rigid part forms one closed shell. Blender unwraps along authored seams, checks for flipped and overlapping islands, then transfers colors and normals to one UV0 channel.
+Every rigid part must form one closed shell in both UV modes. Blender unwraps along seams by default, checks for flipped and overlapping islands and transfers colors and normals to UV0. Set `unwrap=False` for legacy tile reuse. The editable Blender files include BaseColor, Normal and ORM textures.
 
 ![UV islands for the shared print studio atlas](docs/Workshop.svg)
 
