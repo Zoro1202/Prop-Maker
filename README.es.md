@@ -6,7 +6,9 @@ Crea objetos editables para videojuegos a partir de medidas, con bucles de arist
 
 **[Descargar el ZIP de la habilidad](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [Código fuente completo](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [Instrucciones de la habilidad](prop-maker/SKILL.md)
 
-![Taller de imprenta con un carro para tipos móviles, un armario para tintas, un enrollacables y dos lámparas de trabajo](docs/PrintCorner.png)
+![Motor bóxer de seis cilindros refrigerado por aire con seis trompetas de admisión, un ventilador con correa y dos colectores de escape](docs/BoxerSix.jpg)
+
+[**BoxerSix**](prop-maker/assets/boxer_six.py) · Una malla continua · 23 260 vértices de origen · 46 668 triángulos · Un atlas PBR 4K
 
 ## Instalación
 
@@ -37,6 +39,8 @@ Usa un atlas de texturas 4K compartido y muestra ambos objetos en una escena de 
 Indica las dimensiones, la superficie de montaje, las piezas móviles y la distancia habitual de la cámara. El agente puede responder en tu idioma. Las etiquetas del catálogo de ejemplo están en coreano.
 
 ## Ejecución del ejemplo
+
+![Taller de imprenta con un carro para tipos móviles, un armario para tintas, un enrollacables y dos lámparas de trabajo](docs/PrintCorner.png)
 
 Ejecuta los comandos desde la raíz del repositorio. Si has descomprimido la habilidad, sitúate en la carpeta que contiene `prop-maker/`. Elige una carpeta de salida nueva para cada ejecución.
 
@@ -72,6 +76,31 @@ Si Blender no está en `PATH`, usa la ruta completa del ejecutable. En PowerShel
 ![Carro para tipos móviles con un cuerpo de una sola pieza y cuatro ruedas que comparten una malla](docs/TypeCart.png)
 
 Cada rueda tiene su propio pivote. Las cuatro comparten una única malla con un perfil continuo que va desde el buje hasta el neumático, pasando por la llanta.
+
+## Motor bóxer de seis cilindros refrigerado por aire
+
+Cada bancada tiene tres cilindros. Las aristas parten de la brida del cárter, recorren las ocho aletas de refrigeración de cada cilindro y llegan hasta la culata. Los cables de encendido pasan por una guía en la rampa de combustible. Bajo cada bancada, tres tubos de escape se unen en un colector.
+
+| Aristas originales | Lado del volante de inercia |
+|---|---|
+| ![Aristas del ventilador, la correa y los cilindros](docs/BoxerWire.jpg) | ![Vista trasera de los conductos de combustible y la brida del volante de inercia](docs/BoxerRear.jpg) |
+
+<details>
+<summary>Detalle del cilindro y vista alámbrica desde el mismo ángulo</summary>
+
+| Con materiales | Flujo de aristas |
+|---|---|
+| ![Conducto de aceite delante de las aletas y la tapa de distribución](docs/BoxerDetail.jpg) | ![Aristas del conducto y del cilindro desde el mismo ángulo](docs/BoxerLoops.jpg) |
+
+</details>
+
+El modelo exterior es estático. El ventilador y las poleas están fijos al cuerpo. En la galería sin conexión, elige **Loop transition → BoxerSix** para ver las costuras UV. Los comandos generan el modelo y una vista previa con iluminación neutra. Las imágenes de esta página usan iluminación de estudio.
+
+```sh
+python prop-maker/scripts/make.py --recipe prop-maker/assets/boxer_six.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/boxer_six.py --out ./boxer-six --size 4096
+blender --background --disable-autoexec ./boxer-six/Blender/boxer-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection BoxerSix --body BoxerSix
+```
 
 ## Silueta y flujo de aristas del enrollacables
 

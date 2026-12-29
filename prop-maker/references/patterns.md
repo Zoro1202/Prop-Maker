@@ -85,6 +85,8 @@ Measure the radius to the centre of the cable. Use decreasing, unwrapped angles 
 
 ### transition_2to1 and fin_stack
 
+For a detailed example, open **Loop transition → BoxerSix** in the offline gallery or append `#boxer-six` to its file URL. In the [racing engine](../assets/boxer_six.py), four case corners expand to eight flange edges, then to sixteen barrel edges. Eight fins follow those same sixteen rails into the head. The [intake](../assets/boxer_induction.py) leaves seats for each injector and the wiring clip. The [ignition leads](../assets/boxer_rockers.py) connect the boots to both sides of the clip and continue to the coil pack. Select linked geometry on any of those surfaces to check continuity through the engine.
+
 The [flat-six recipe](../assets/flat_six.py) uses both patterns together. Place the two loops in the same plane and follow the same winding. Centre the pair `dense[2*i]` and `dense[2*i+1]` along the coarse edge that starts at `coarse[i]`. The transition adds N triangles and N quads without creating any vertices. If a corner folds, rotate the starting index of the inner ring before continuing.
 
 For fins, pass core **indices** and corresponding outer **positions** on the same plane. The axis is perpendicular to that plane. `lead` is the gap before the first fin. `pitch` measures successive starts and must exceed `thickness`. A stack of F fins on an N-sided core adds `4NF` vertices and quads. Extend the returned ring along the axis before closing the end. Inspect a cut through the root, shoulder, rim and return. Linked selection must continue from a fin into the casting.

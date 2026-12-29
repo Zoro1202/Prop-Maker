@@ -6,7 +6,9 @@ Prop-Maker は、実寸に合わせて編集可能なゲーム用プロップを
 
 **[スキルの ZIP をダウンロード](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [ソースコード一式](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [スキルの指示書](prop-maker/SKILL.md)
 
-![活字を運ぶ台車、インキ収納棚、ケーブルリール、2 種類の作業灯を配置した印刷工房](docs/PrintCorner.png)
+![6 本の吸気ファンネル、ベルト駆動の冷却ファン、左右の集合管を備えた空冷水平対向 6 気筒エンジン](docs/BoxerSix.jpg)
+
+[**BoxerSix**](prop-maker/assets/boxer_six.py) · 連結したメッシュ 1 個 · 元の頂点数 23,260 · 三角形数 46,668 · 4K PBR アトラス 1 セット
 
 ## インストール
 
@@ -37,6 +39,8 @@ Prop-Maker を使って、印刷工房で活字を運ぶ台車とインキ収納
 寸法、取り付け面、可動部、普段のカメラとモデルの距離も伝えると、用途に合った形状に調整できます。エージェントはお使いの言語で回答できます。付属のサンプルカタログの表示言語は韓国語です。
 
 ## サンプルの実行
+
+![活字を運ぶ台車、インキ収納棚、ケーブルリール、2 種類の作業灯を配置した印刷工房](docs/PrintCorner.png)
 
 以下のコマンドはリポジトリのルートで実行します。スキルの ZIP を展開した場合は、`prop-maker/` が入っている親フォルダーから実行します。出力先には毎回、新しいフォルダーを指定してください。
 
@@ -72,6 +76,31 @@ Blender が `PATH` に登録されていない場合は、実行ファイルの�
 ![一体の車体と同じメッシュを共有する 4 つの車輪からなる活字運搬用の台車](docs/TypeCart.png)
 
 車輪にはそれぞれ独立したピボットがあります。ハブからリム、タイヤまで断面が連続した 1 つのメッシュを、4 つの車輪で共有しています。
+
+## 空冷水平対向 6 気筒エンジン
+
+左右のバンクに 3 気筒ずつ配置しました。クランクケースのフランジから伸びるエッジは、各シリンダーの 8 枚の冷却フィンを通ってヘッドまで続きます。プラグコードは燃料レール上のクリップを通り、各バンクの下では 3 本の排気管が 1 本の集合管にまとまります。
+
+| 元のエッジ | フライホイール側 |
+|---|---|
+| ![冷却ファン、ベルト、シリンダー周りのエッジ](docs/BoxerWire.jpg) | ![背面の燃料配管とフライホイールのフランジ](docs/BoxerRear.jpg) |
+
+<details>
+<summary>シリンダーの拡大図と同じ角度のワイヤーフレーム</summary>
+
+| マテリアル適用後 | エッジの流れ |
+|---|---|
+| ![フィンの前を通るオイル配管とタイミングカバー](docs/BoxerDetail.jpg) | ![同じ位置で見た配管とシリンダーのエッジ](docs/BoxerLoops.jpg) |
+
+</details>
+
+外観用の静的な小物で、ファンとプーリーも本体に固定されています。オフラインギャラリーで **Loop transition → BoxerSix** を選ぶと UV シームを確認できます。以下のコマンドはモデルと標準照明のプレビューを生成します。掲載画像にはスタジオ照明を使用しています。
+
+```sh
+python prop-maker/scripts/make.py --recipe prop-maker/assets/boxer_six.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/boxer_six.py --out ./boxer-six --size 4096
+blender --background --disable-autoexec ./boxer-six/Blender/boxer-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection BoxerSix --body BoxerSix
+```
 
 ## ケーブルリールのシルエットとエッジの流れ
 

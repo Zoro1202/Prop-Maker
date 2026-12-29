@@ -41,7 +41,7 @@ Compare the untextured blockout with the reference at the same angle and framing
 
 **Keep detail local.** Trace one edge from each dense feature into the adjacent surface. For a wheel opening, run the supporting loops around the arch. Reduce their count on the flatter part of the fender before reaching the hood or trunk. Preserve the shoulder line and panel gaps. A full-body sweep can carry dozens of unnecessary cuts across a gently curved panel. Inspect a wireframe alongside a smooth, untextured view under grazing light. A manifold check alone cannot judge the flow.
 
-For example, [the static flat-six](assets/flat_six.py) turns each four-edge case opening into eight vertices on a flat flange. The same eight rails run through six cooling fins and into the head. All six cylinders share the casting. Sixteen edges connect the bearing to the fixed pulley. The [cart](assets/printshop.py) has four independently rotating wheels.
+Compare the [compact flat-six](assets/flat_six.py) with the [air-cooled racing engine](assets/boxer_six.py). Both are static. The first carries eight rails across six fins per cylinder. The second expands to sixteen rails and eight fins per cylinder. Its [belt](assets/boxer_drive.py) leaves the two pulley grooves at their tangent points. Its [exhaust](assets/boxer_headers.py) joins three pipes at each collector. Follow these connections in the gallery under **Loop transition**. The [cart](assets/printshop.py) has four independently rotating wheels.
 
 ## Choose an execution path
 

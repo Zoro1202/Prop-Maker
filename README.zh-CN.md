@@ -6,7 +6,9 @@ Prop-Maker 能根据实际尺寸制作可编辑的游戏道具，保持循环边
 
 **[下载技能 ZIP 包](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [完整源码](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [技能说明](prop-maker/SKILL.md)
 
-![印刷工坊内的活字推车、油墨柜、电缆卷盘和两盏工作灯](docs/PrintCorner.png)
+![配有六个进气喇叭口、皮带驱动的冷却风扇和两侧排气集管的风冷水平对置六缸发动机](docs/BoxerSix.jpg)
+
+[**BoxerSix**](prop-maker/assets/boxer_six.py) · 1 个连通网格 · 23,260 个原始顶点 · 46,668 个三角形 · 1 套 4K PBR 贴图集
 
 ## 安装
 
@@ -37,6 +39,8 @@ Prop-Maker 能根据实际尺寸制作可编辑的游戏道具，保持循环边
 请说明道具尺寸、安装面、活动部件和常用的相机距离。智能体可以用你的语言回复。随附的示例模型目录使用韩文标签。
 
 ## 运行示例
+
+![印刷工坊内的活字推车、油墨柜、电缆卷盘和两盏工作灯](docs/PrintCorner.png)
 
 在仓库根目录下运行以下命令。如果使用解压后的技能包，请进入包含 `prop-maker/` 的目录。每次运行时都要指定一个尚不存在的输出目录。
 
@@ -72,6 +76,31 @@ blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-m
 ![活字推车的车身为一体式网格，四个车轮共用同一份网格数据](docs/TypeCart.png)
 
 每个车轮都有独立的旋转轴心。四个车轮共用同一份网格数据，从轮毂经轮辋到轮胎，整个截面连续相接。
+
+## 风冷水平对置六缸发动机
+
+左右两侧各有三个气缸。从曲轴箱法兰开始，边线穿过每个气缸的八片散热片，一直延伸到缸盖。点火线穿过燃油导轨上的固定夹。每侧下方的三根排气管汇入同一根集管。
+
+| 原始网格边线 | 飞轮侧视图 |
+|---|---|
+| ![冷却风扇、皮带和气缸的原始布线](docs/BoxerWire.jpg) | ![背面的燃油管路和飞轮法兰](docs/BoxerRear.jpg) |
+
+<details>
+<summary>气缸局部放大图与同角度线框图</summary>
+
+| 材质效果 | 布线 |
+|---|---|
+| ![散热片前方的油管和正时盖](docs/BoxerDetail.jpg) | ![同角度下油管与气缸的边线](docs/BoxerLoops.jpg) |
+
+</details>
+
+这是一个静态外观模型，风扇和皮带轮也固定在机体上。在离线图库中选择 **Loop transition → BoxerSix** 可查看 UV 接缝。以下命令会生成模型和中性光照下的预览图。本页展示的图片采用摄影棚布光。
+
+```sh
+python prop-maker/scripts/make.py --recipe prop-maker/assets/boxer_six.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/boxer_six.py --out ./boxer-six --size 4096
+blender --background --disable-autoexec ./boxer-six/Blender/boxer-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection BoxerSix --body BoxerSix
+```
 
 ## 电缆卷盘的轮廓与布线
 

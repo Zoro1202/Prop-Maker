@@ -36,7 +36,8 @@ class PatternTests(unittest.TestCase):
             subprocess.run(command,check=True,capture_output=True,cwd=tmp)
             src = page.read_text(encoding="utf-8")
             for value in ("ArchedOpening","fin_stack","wound_lead","panel_profile",
-                          "transition_2to1","roof_courses","<canvas","Content-Security-Policy"):
+                          "transition_2to1","roof_courses","<canvas","Content-Security-Policy",
+                          "from boxer_six import build","from flat_six import build","#boxer-six"):
                 self.assertIn(value,src)
             self.assertNotIn(str(ROOT),src)
             self.assertNotIn("<script src",src)

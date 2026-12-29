@@ -121,8 +121,8 @@ const cards=[
    ["The outer moulding, centre mullion and two opaque panes belong to a single surface. Look along the wall to see the setback.","바깥 테두리와 가운데 기둥, 불투명 창 두 개가 하나의 표면으로 이어집니다. 옆으로 돌려 들어간 깊이를 살펴봅니다."]],
   [["Cooling fins","방열핀"],["Fin count","방열핀 수"],["Trace one corner","모서리의 흐름"],
    ["The same four rails pass through each fin and end at the gauge recess. Each fin adds 16 vertices. The printed scale is in the texture.","네 줄의 모서리가 각 핀을 거쳐 계기판 안쪽까지 이어집니다. 핀마다 정점 16개가 늘어납니다. 눈금은 텍스처에 있습니다."]],
-  [["Loop transition","엣지 루프 전환"],["",""],["Count the rails","단면의 정점 수"],
-   ["Four corners meet eight edges on each flange. The crank uses an eight to sixteen transition. Zoom in to inspect the flat joins.","실린더 연결부에서 모서리 4개가 엣지 8개로 이어집니다. 크랭크는 8개에서 16개로 바뀝니다. 확대해서 평평한 접합부를 보세요."]],
+  [["Loop transition","엣지 루프 전환"],["Engine","엔진"],["Cylinder flanges","실린더 플랜지"],
+   ["Follow the four corners into eight flange edges. FlatSix keeps eight rails through each fin. BoxerSix doubles them again to sixteen, then carries them across eight fins to the head.","네 모서리에서 플랜지의 엣지 여덟 개까지 따라가 보세요. FlatSix는 이 여덟 줄을 유지합니다. BoxerSix는 열여섯 줄로 한 번 더 나누고 방열핀 여덟 장을 거쳐 헤드까지 잇습니다."]],
   [["Wound cable","전선 감기"],["",""],["Find the tangent","전선이 풀리는 지점"],
    ["Use the side view to separate the three windings. Follow the last turn into the hanging cable. Its end and the drum share one shell.","측면에서 세 번 감긴 전선의 간격을 확인합니다. 마지막 감김에서 접선을 따라 풀린 전선이 드럼과 하나의 셸을 이룹니다."]]
 ];
@@ -297,5 +297,9 @@ function render(){
   }
 }
 new ResizeObserver(drawSoon).observe(canvas);
-camera(initial[0]);controls();
+if(location.hash==="#boxer-six"){
+  current=names.indexOf("transition_2to1");chosen=1;mode=0;
+  camera([-34,20]);
+}else camera(initial[0]);
+controls();
 </script></body></html>

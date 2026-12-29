@@ -27,7 +27,7 @@ def _sample(kit, key, label, recipe):
 def examples():
     sys.path.insert(0,str(ASSETS))
     try:
-        import access_cover, canopy, flat_six, portal, printshop, sash
+        import access_cover, boxer_six, canopy, flat_six, portal, printshop, sash
     finally:
         sys.path.pop(0)
 
@@ -54,7 +54,9 @@ def examples():
         "roof_courses":variants(canopy,"Canopy","rows",(3,6,12)),
         "panel_profile":variants(sash,"Sash","width",(1.0,1.52,2.4)," m"),
         "fin_stack":variants(access_cover,"AccessCover","count",(1,5,9)),
-        "transition_2to1":[_sample(flat_six.build(),"FlatSix","", "from flat_six import build")],
+        "transition_2to1":[
+            _sample(flat_six.build(),"FlatSix","FlatSix","from flat_six import build"),
+            _sample(boxer_six.build(),"BoxerSix","BoxerSix","from boxer_six import build")],
         "wound_lead":[_sample(printshop.build(),"CordReel","", "from printshop import build")],
     }
 

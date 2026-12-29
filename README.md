@@ -6,7 +6,9 @@ Build editable game props from measurements, with continuous edge loops, shared 
 
 **[Download the skill ZIP](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [Full source](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [Skill instructions](prop-maker/SKILL.md)
 
-![Print studio with a type cart, ink cabinet, cable reel and two work lights](docs/PrintCorner.png)
+![Air-cooled boxer six with six intake trumpets, a belt-driven fan and two exhaust collectors](docs/BoxerSix.jpg)
+
+[**BoxerSix**](prop-maker/assets/boxer_six.py) · One connected mesh · 23,260 source vertices · 46,668 triangles · One 4K PBR atlas
 
 ## Install
 
@@ -37,6 +39,8 @@ Share a 4K texture atlas and show the props in a sample layout.
 Include dimensions, mounting surface, moving parts and typical camera distance. The agent can tailor its response to your language. The included sample catalog uses Korean labels.
 
 ## Run the example
+
+![Print studio with a type cart, ink cabinet, cable reel and two work lights](docs/PrintCorner.png)
 
 Run these commands from the repository root. In an extracted skill, start from the folder containing `prop-maker/`. Choose a new output directory for each run.
 
@@ -72,6 +76,31 @@ If Blender is outside `PATH`, use its full executable path. In PowerShell, prefi
 ![Type cart with one connected body and four wheels sharing one mesh](docs/TypeCart.png)
 
 Each wheel has its own pivot. All four share a single mesh with a continuous profile from the hub through the rim to the tire.
+
+## Air-cooled boxer six
+
+Each bank has three cylinders. Follow the edges from the crankcase flange through eight cooling fins on each barrel and into the head. The ignition leads pass through a guide on the fuel rail. Under each bank, three exhaust pipes meet in a single collector.
+
+| Source edges | Flywheel side |
+|---|---|
+| ![Original polygon edges around the fan, fixed belt and cylinders](docs/BoxerWire.jpg) | ![Rear view with the fuel lines and flywheel flange](docs/BoxerRear.jpg) |
+
+<details>
+<summary>Cylinder detail and matching wireframe</summary>
+
+| Shaded model | Edge flow |
+|---|---|
+| ![Oil line crossing the fins and timing cover](docs/BoxerDetail.jpg) | ![Matching edges on the oil line and cylinder casting](docs/BoxerLoops.jpg) |
+
+</details>
+
+This exterior prop is static, including the fan and pulleys. In the offline gallery, choose **Loop transition → BoxerSix** to inspect the seams. The commands below build the model and a neutral preview. The images here use studio lighting.
+
+```sh
+python prop-maker/scripts/make.py --recipe prop-maker/assets/boxer_six.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/boxer_six.py --out ./boxer-six --size 4096
+blender --background --disable-autoexec ./boxer-six/Blender/boxer-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection BoxerSix --body BoxerSix
+```
 
 ## Cable reel silhouette and edge flow
 

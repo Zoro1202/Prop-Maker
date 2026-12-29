@@ -6,7 +6,9 @@ Prop-Maker는 실제 치수에 맞춰 편집 가능한 게임용 3D 소품을 �
 
 **[스킬 ZIP 다운로드](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [전체 소스](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [스킬 지침](prop-maker/SKILL.md)
 
-![활자 운반 카트, 잉크 서랍장, 전선 릴과 작업등 두 종류를 배치한 인쇄 공방](docs/PrintCorner.png)
+![흡기 나팔 6개와 벨트 구동 냉각팬, 양쪽 배기 집합관이 보이는 공랭식 6기통 박서 엔진](docs/BoxerSix.jpg)
+
+[**BoxerSix**](prop-maker/assets/boxer_six.py) · 연결된 메시 1개 · 원본 정점 23,260개 · 삼각형 46,668개 · 4K PBR 아틀라스 1세트
 
 ## 설치
 
@@ -37,6 +39,8 @@ Prop-Maker로 인쇄 공방에 쓸 활자 운반 카트와 잉크 서랍장을 �
 원하는 치수, 설치면, 움직이는 부품과 평소 카메라 거리를 알려주면 설계에 도움이 됩니다. 에이전트는 사용자의 언어로 답변하고 예제 도감은 한국어로 표시됩니다.
 
 ## 예제 실행
+
+![활자 운반 카트, 잉크 서랍장, 전선 릴과 작업등 두 종류를 배치한 인쇄 공방](docs/PrintCorner.png)
 
 저장소 루트에서 아래 명령을 실행합니다. 스킬 ZIP을 받았다면 `prop-maker/`의 상위 폴더에서 시작합니다. 출력 경로는 실행할 때마다 새 폴더로 지정합니다.
 
@@ -72,6 +76,31 @@ Blender가 `PATH`에 없으면 실행 파일의 전체 경로를 사용합니다
 ![연결된 몸통 하나와 같은 메시를 공유하는 바퀴 네 개로 구성한 카트](docs/TypeCart.png)
 
 각 바퀴는 독립적인 회전축을 갖습니다. 허브와 림, 타이어를 연속된 단면으로 연결한 메시 하나를 바퀴 네 개가 공유합니다.
+
+## 공랭식 6기통 박서 엔진
+
+좌우에 실린더가 세 개씩 마주 봅니다. 크랭크케이스의 플랜지에서 시작한 엣지는 실린더마다 방열핀 여덟 장을 거쳐 헤드까지 이어집니다. 점화선은 연료 레일 위의 고정 클립을 통과합니다. 양쪽 실린더 뱅크 아래에서는 배기관 세 개가 하나의 집합관으로 합쳐집니다.
+
+| 원본 엣지 | 플라이휠 쪽에서 본 모습 |
+|---|---|
+| ![냉각팬과 벨트, 실린더를 따라 이어지는 원본 엣지](docs/BoxerWire.jpg) | ![후면의 연료 배관과 플라이휠 플랜지](docs/BoxerRear.jpg) |
+
+<details>
+<summary>실린더 확대 렌더와 같은 위치의 와이어프레임</summary>
+
+| 재질 적용 | 엣지 흐름 |
+|---|---|
+| ![방열핀 앞을 지나는 오일 배관과 타이밍 커버](docs/BoxerDetail.jpg) | ![같은 위치에서 본 배관과 실린더의 엣지](docs/BoxerLoops.jpg) |
+
+</details>
+
+외형을 재현한 정적 소품으로, 팬과 풀리도 본체에 고정되어 있습니다. 오프라인 갤러리에서 **엣지 루프 전환 → BoxerSix**를 선택하면 UV 심을 확인할 수 있습니다. 아래 명령은 모델과 기본 조명의 미리보기를 생성합니다. 이 페이지의 이미지는 스튜디오 조명으로 렌더링했습니다.
+
+```sh
+python prop-maker/scripts/make.py --recipe prop-maker/assets/boxer_six.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/boxer_six.py --out ./boxer-six --size 4096
+blender --background --disable-autoexec ./boxer-six/Blender/boxer-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection BoxerSix --body BoxerSix
+```
 
 ## 전선 릴의 3D 실루엣과 엣지 흐름
 
