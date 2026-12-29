@@ -279,10 +279,19 @@ def export_board(templates, rows, key, dest, individual=False):
         if not ("normalTexture" in mat and "occlusionTexture" in mat and
                 "metallicRoughnessTexture" in mat["pbrMetallicRoughness"]):
             raise ValueError("Incomplete PBR channels in " + mat["name"])
+    exported_vertices = {}
     for mesh in doc["meshes"]:
+        positions = set()
         for p in mesh["primitives"]:
             if not {"TEXCOORD_0", "NORMAL", "TANGENT"} <= p["attributes"].keys():
                 raise ValueError("Missing UV or tangent in " + mesh["name"])
+            positions.add(p["attributes"]["POSITION"])
+        # UV and normal splits can increase the actual GLB vertex count.
+        exported_vertices[mesh["name"]] = sum(doc["accessors"][i]["count"] for i in positions)
+    if individual:
+        for row in rows:
+            for part, (_, data, _) in zip(row["parts"], templates[row["id"]], strict=True):
+                row["topology"][part]["glbVertices"] = exported_vertices[data.name]
     for image in bpy.data.images:
         if image.source == "FILE" and image.filepath:
             image.filepath = "//../Textures/" + Path(image.filepath).name

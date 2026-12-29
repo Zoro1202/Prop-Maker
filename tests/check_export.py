@@ -53,4 +53,13 @@ for pack in ("printshop","Layouts"):
         for prim in model["primitives"]:
             attrs = prim["attributes"]
             assert {"TEXCOORD_0","NORMAL","TANGENT"}<=attrs.keys() and "TEXCOORD_1" not in attrs
+    if pack == "printshop":
+        by_node = {node["name"]: glb["meshes"][node["mesh"]] for node in glb["nodes"]}
+        for asset in doc["assets"]:
+            for part, stats in asset["topology"].items():
+                name = asset["id"] if len(asset["parts"]) == 1 else asset["id"]+"_"+part
+                primitives = by_node[name]["primitives"]
+                assert len(primitives) == 1
+                position = primitives[0]["attributes"]["POSITION"]
+                assert stats["glbVertices"] == glb["accessors"][position]["count"], name
 print(f'PASS {len(meshes)} connected meshes, {row["uvIslands"]} UV islands, {row["uvArea"]:.1%} coverage')

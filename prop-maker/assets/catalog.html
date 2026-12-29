@@ -374,9 +374,14 @@ function meshInfo(a){
     heading(root,"부품별 메시 구조");
     const scroll=node("div",null,"coords topology");
     scroll.tabIndex=0;
-    const grid=table(["부품","닫힌 셸","열린 패치","삼각형","정점"],parts.map(p=>{
+    const exported=parts.every(p=>Number.isInteger(a.topology[p].glbVertices));
+    const headers=["부품","닫힌 셸","열린 패치","삼각형","원본 정점"];
+    if(exported) headers.push("GLB 정점");
+    const grid=table(headers,parts.map(p=>{
       const t=a.topology[p];
-      return [p,num(t.shells),num(t.patches),num(t.triangles),num(t.vertices)];
+      const cells=[p,num(t.shells),num(t.patches),num(t.triangles),num(t.vertices)];
+      if(exported) cells.push(num(t.glbVertices));
+      return cells;
     }));
     parts.forEach((p,i)=>{
       const source=a.topology[p].sharedWith;
@@ -385,6 +390,11 @@ function meshInfo(a){
       if(!source && t.uvIslands) grid.rows[i+1].cells[0].append(node("small","UV 섬 "+num(t.uvIslands)+"개 · 심 모서리 "+num(t.seamEdges)+"개"));
     });
     scroll.append(grid);root.append(scroll);
+    if(exported){
+      let note="UV 심과 노멀 경계에서 정점이 나뉠 수 있습니다.";
+      if(parts.some(p=>a.topology[p].sharedWith)) note+=" 상단 원본 정점 수는 배치한 부품의 합계입니다. 공유 메시는 GLB에 한 번만 저장됩니다.";
+      root.append(node("p",note,"note"));
+    }
     if(parts.some(p=>a.topology[p].shells>1)){
       root.append(node("p","연속된 표면이 여러 셸로 나뉘면 연결부의 틈과 겹친 면을 확인하세요.","note"));
     }
@@ -406,7 +416,7 @@ function showItem(a,items,y=0){
   root.replaceChildren(title,node("p",a.id,"id"));
   const stats=node("dl",null,"metrics");
   const metrics=a.items?[["소품 종류",num(a.members.size)],["배치 수",num(a.items.length)],["삼각형 합계",num(a.triangles)]]:
-    [["삼각형",num(a.triangles)],["정점",num(a.vertices)],["부품",num(a.parts.length)],["설치",mount.get(a.mount)||a.mount]];
+    [["삼각형",num(a.triangles)],["원본 정점",num(a.vertices)],["부품",num(a.parts.length)],["설치",mount.get(a.mount)||a.mount]];
   for(const [key,value] of metrics){
     const pair=node("div");pair.append(node("dt",key),node("dd",value));stats.append(pair);
   }

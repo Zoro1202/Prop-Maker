@@ -4,7 +4,7 @@ from geometry import Kit, place, X
 from printshop_cart import body
 from printshop_chest import chest
 from printshop_lights import lamp, pendant
-from printshop_reel import rail
+from printshop_reel import COVER_RADIUS, rail
 
 
 def build():
@@ -24,10 +24,9 @@ def build():
             dict(kind="screw",center=(x,y),radius=.019,height=.0028,angle=angle,
                  color="#B9C2BD",metal=.81,rough=.36)
             for x,y,angle in ((-.261,-.258,30),(.261,-.258,65),(-.261,.26,121),(.261,.26,8))]),
-        "coil":dict(rubber,span=(tau*.207,.116),details=[
-            dict(kind="line",along="u",offset=y,width=.019,height=-.0046) for y in (-.0235,.0235)]),
-        "cover":dict(paint,span=(.39,.39),details=[
-            dict(kind="ring",radius=.169,width=.012,height=-.0025),
+        "cord":dict(rubber,color="#303A45",rough=.41,relief=.38,wear=.04),
+        "cover":dict(paint,span=(2*COVER_RADIUS,2*COVER_RADIUS),details=[
+            dict(kind="ring",radius=COVER_RADIUS-.026,width=.012,height=-.0025),
             dict(kind="ring",radius=.055,width=.014,height=.0028),
             dict(kind="screw",radius=.027,height=.003,angle=27,
                  color="#BCC5BE",metal=.8,rough=.37)]),
@@ -46,7 +45,7 @@ def build():
     cart(kit.prop("TypeCart","활자 운반 카트","Workshop","운반",view=(.84,.74,-1)))
     chest(kit.prop("InkChest","잉크 서랍장","Workshop","수납"))
     lamp(kit.prop("HandLamp","충전식 작업등","Workshop","조명",view=(.6,.32,-1)))
-    rail(kit.prop("CordReel","벽걸이 전선 릴","Workshop","수납",mount="wall"))
+    rail(kit.prop("CordReel","벽걸이 전선 릴","Workshop","수납",mount="wall",view=(1.1,.53,-1)))
     pendant(kit.prop("TaskBar","천장 작업등","Workshop","조명",mount="ceiling",view=(.6,-.68,-1)))
     kit.cluster("PrintCorner","공방 한쪽",[
         place("TypeCart",(-.51,0,-.87),-27),place("InkChest",(.78,0,-.42)),
