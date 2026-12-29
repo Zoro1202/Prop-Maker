@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+*.blend[0-9]*
+.prop-build-*/
+/example-output/
+/my-output/
