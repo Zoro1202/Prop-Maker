@@ -1,0 +1,116 @@
+# Prop-Maker
+
+[English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
+
+Prop-Maker는 실제 치수에 맞춰 편집 가능한 게임용 3D 소품을 만듭니다. 물체의 형태를 따라 엣지 루프를 연결하고, 움직이는 부품에는 회전축을 설정하며, 여러 소품이 하나의 PBR 아틀라스를 공유합니다. [Agent Skills 표준](https://agentskills.io/specification)을 따르며 터미널에서도 예제를 직접 실행할 수 있습니다.
+
+**[스킬 ZIP 다운로드](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [전체 소스](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [스킬 지침](prop-maker/SKILL.md)
+
+![활자 운반 카트, 잉크 서랍장, 전선 릴과 작업등 두 종류를 배치한 인쇄 공방](docs/PrintCorner.png)
+
+## 설치
+
+아래 표에서 사용하는 에이전트를 찾아 해당 폴더에 **스킬 ZIP**을 풀어 주세요. 그 안에 `prop-maker/SKILL.md`가 있으면 됩니다. 전체 소스를 받았다면 저장소 루트에서 Python 3.10 이상으로 표의 명령을 실행해도 됩니다.
+
+| 에이전트 | 개인 스킬 폴더 | 소스에서 설치 |
+|---|---|---|
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `python install.py claude` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills), [OpenCode](https://opencode.ai/docs/skills/) | `~/.agents/skills/` | `python install.py shared` |
+| [VS Code의 GitHub Copilot](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) | `~/.copilot/skills/` | `python install.py copilot` |
+| [Cursor](https://cursor.com/docs/context/skills) | `~/.cursor/skills/` | `python install.py cursor` |
+
+`python install.py claude shared`처럼 여러 위치에 한 번에 설치할 수 있습니다. 한 프로젝트에서만 쓰려면 그 프로젝트의 루트에서 명령 끝에 `--project .`을 붙이고 `install.py`의 전체 경로를 지정합니다. 프로젝트 설치 위치는 표 순서대로 `.claude/skills/`, `.agents/skills/`, `.github/skills/`, `.cursor/skills/`입니다. 설치 프로그램은 기존 파일의 내용이 다르면 덮어쓰지 않습니다. 이미 에이전트가 다른 경로의 `prop-maker`를 인식한다면 그 사본을 갱신해 중복을 피하세요.
+
+**Claude 웹과 Cowork**에서는 [스킬 ZIP](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)을 [Claude 스킬 설정](https://claude.ai/customize/skills/yours)에 업로드합니다. [업로드 규격](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)에 맞춰 ZIP 최상위에는 스킬 폴더 하나만 들어 있습니다. 원격 세션에서 완성본을 출력하려면 그 세션에서 Blender를 실행할 수 있어야 합니다.
+
+## 에이전트에 요청하기
+
+새 세션에서 Claude Code는 `/prop-maker`, Codex는 `$prop-maker`로 호출합니다. 요청문에 Prop-Maker를 직접 적어도 됩니다. Gemini CLI에서는 `/skills list`로 설치 여부를 확인합니다. 파일을 읽을 수 있는 에이전트에는 [SKILL.md](prop-maker/SKILL.md)의 위치를 알려주고 함께 제공된 폴더 구조를 유지하세요.
+
+```text
+Prop-Maker로 인쇄 공방에 쓸 활자 운반 카트와 잉크 서랍장을 만들어 주세요.
+카트는 몸통 하나와 독립적으로 회전하는 바퀴 네 개로 구성해 주세요.
+손잡이 양쪽 길이와 바퀴의 접지 높이를 맞춰 주세요.
+두 소품이 4K 아틀라스를 공유하도록 하고, 공방에 배치한 예시도 보여 주세요.
+```
+
+원하는 치수, 설치면, 움직이는 부품과 평소 카메라 거리를 알려주면 설계에 도움이 됩니다. 에이전트는 사용자의 언어로 답변하고 예제 도감은 한국어로 표시됩니다.
+
+## 예제 실행
+
+저장소 루트에서 아래 명령을 실행합니다. 스킬 ZIP을 받았다면 `prop-maker/`의 상위 폴더에서 시작합니다. 출력 경로는 실행할 때마다 새 폴더로 지정합니다.
+
+| 실행 환경 | 결과 |
+|---|---|
+| Python 3.10 이상 | 치수와 연결 상태를 검증하거나, 원본 면과 조립 위치를 유지한 편집용 OBJ 및 기본색 MTL을 만듭니다. |
+| Blender 4.5 LTS | UV를 펼치고 면의 관통을 검사한 뒤 PBR 맵을 베이크해 완성본을 내보냅니다. Blender에 포함된 Python과 NumPy를 사용합니다. |
+| Unity 6 URP | 필요하면 FBX와 재질을 참조하는 프리팹을 만듭니다. |
+
+```sh
+python prop-maker/scripts/make.py --validate-only
+python prop-maker/scripts/make.py --draft-obj --out ./shape-draft
+```
+
+각 OBJ와 같은 이름의 MTL을 같은 폴더에 두세요. 시안에는 UV, 베이크한 텍스처, 회전축 정보와 배치 예시가 포함되지 않습니다. Blender에서 같은 제작 파일을 실행하면 완성본을 만들 수 있습니다.
+
+```sh
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --out ./example-output --size 4096
+```
+
+Blender가 `PATH`에 없으면 실행 파일의 전체 경로를 사용합니다. PowerShell에서는 따옴표로 감싼 실행 파일 경로 앞에 `&`를 붙입니다. 작업이 끝나면 `example-output/index.html`에서 결과를 확인합니다.
+
+| 출력 | 내용 |
+|---|---|
+| `Blender/` | 편집 가능한 소품 세트와 배치 합본 |
+| `Models/` | 가동 부품의 독립적인 회전축을 유지한 소품별 FBX |
+| `GLB/` | PBR 텍스처를 내장한 세트와 배치 |
+| `Textures/` | BaseColor, Normal, ORM, Mask |
+| `UV/` | 공용 아틀라스의 UV0 전개도. 색상으로 각 메시를 구분합니다. |
+| `Previews/` | 소품과 배치별 렌더 |
+| `Manifest.json` | 치수, 피벗, 셸 수, 원본과 GLB의 정점 수, 심과 UV 섬, 배치 좌표 |
+
+![연결된 몸통 하나와 같은 메시를 공유하는 바퀴 네 개로 구성한 카트](docs/TypeCart.png)
+
+각 바퀴는 독립적인 회전축을 갖습니다. 허브와 림, 타이어를 연속된 단면으로 연결한 메시 하나를 바퀴 네 개가 공유합니다.
+
+## 전선 릴의 3D 실루엣과 엣지 흐름
+
+![재질을 끈 전선 릴의 정면, 사선, 측면](docs/ReelShape.png)
+
+[전선 릴](prop-maker/assets/printshop_reel.py)을 같은 배율로 세 방향에서 본 모습입니다. 정면에서는 전선이 풀리기 시작하는 지점이 보입니다. 측면에서는 드럼 위를 세 번 지나는 전선과 가닥 사이의 틈이 구분됩니다. 감긴 전선은 메시로 만들고 매립 나사와 덮개의 얕은 동심원은 노멀 맵으로 표현했습니다.
+
+| 이전 모델의 전선 출구 | 감긴 전선의 엣지 루프 | 4K 재질을 적용한 결과 |
+|---|---|---|
+| ![원통 옆면에서 튀어나온 전선](docs/ReelBefore.png) | ![전선을 따라 이어지는 사각 면과 빨간색 UV 심](docs/ReelAfter.png) | ![완성한 벽걸이 전선 릴](docs/CordReel.png) |
+| 삼각형 662개 · 원본 정점 333개 | 삼각형 1,332개 · 원본 정점 668개 | 닫힌 셸 1개 · UV 섬 14개 |
+
+전선은 축 뒤쪽에서 앞쪽으로 감깁니다. 늘어진 구간은 마지막 감김과 단면 정점 8개를 공유하며 접선 방향으로 풀립니다. 드럼과 전선의 분할 위치를 맞추고, 여분의 엣지는 고정판의 평평한 면에서 정리했습니다. 고정판의 바깥 테두리에는 모서리를 만드는 정점 8개만 남습니다.
+
+도감에서 부품별로 원본과 GLB의 정점 수를 비교할 수 있습니다. 예제 릴은 원본 정점 668개가 UV와 노멀 경계에서 나뉘어 GLB에 973개로 저장됩니다. 반복한 바퀴는 각 행에 표시되며 GLB에서 메시 하나를 공유합니다.
+
+## 정적 소품의 UV
+
+`Kit(..., unwrap=True)`는 고정된 부품마다 닫힌 셸이 하나인지 확인합니다. Blender에서 심을 따라 펼치고 UV 섬의 뒤집힘과 겹침을 검사한 뒤 색상과 노멀을 UV0 한 채널로 옮깁니다.
+
+![인쇄 공방의 공용 아틀라스에 배치한 UV 섬](docs/Workshop.svg)
+
+소품 다섯 종류가 4K 아틀라스 한 장을 공유합니다. 바퀴는 전개도에 한 번만 들어갑니다. 도감에서 UV 전개도를 열어 심 개수와 섬 사이의 여백을 확인할 수 있습니다.
+
+```text
+Prop-Maker로 벽걸이 전선 릴을 하나의 닫힌 셸로 만들어 주세요.
+감긴 전선에서 끝단까지 엣지 루프를 이어 주고 얕은 홈과 매립 나사는 노멀 맵에 넣어 주세요.
+정면·사선·측면에서 단색 모델을 보여 주고 같은 시점의 전후 와이어프레임과 정점 수를 비교해 주세요.
+```
+
+## 다른 소품 제작
+
+[모델링 가이드](prop-maker/references/authoring.md)의 진열대 예제를 `my_props.py`로 저장합니다. `build()` 안에 팔레트, 메시, 부품과 배치를 정의합니다. [인쇄 공방 제작 파일](prop-maker/assets/printshop.py)에는 더 복잡한 형상의 예시가 있습니다. `--recipe`는 Python 코드를 실행하므로 파일 내용을 먼저 확인하세요.
+
+```sh
+python prop-maker/scripts/make.py --recipe ./my_props.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe ./my_props.py --out ./my-output --size 2048
+```
+
+아틀라스는 1024, 2048, 4096 해상도를 지원합니다. `--skip-render`를 붙이면 미리보기 렌더를 생략합니다. 외부 PBR 맵과 웨더링, 표면 요철은 [재질 가이드](prop-maker/references/materials.md)에서 확인하세요.
+
+[Unity URP](prop-maker/references/unity.md)에서는 [임포터](prop-maker/assets/Editor/PropMakerImporter.cs)를 `Assets/Editor`에 복사합니다. **Tools → Prop Maker → Import Folder...** 메뉴에서 `Manifest.json`이 들어 있는 폴더를 선택합니다. 배치 프리팹은 `Assets/PropMaker/<slug>/Layouts`에 생성됩니다. 게임 동작과 충돌체, 실제 씬 배치는 프로젝트에서 설정합니다.

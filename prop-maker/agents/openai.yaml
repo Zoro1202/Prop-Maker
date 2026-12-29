@@ -1,4 +1,4 @@
 interface:
   display_name: "Prop-Maker"
-  short_description: "메시 설계부터 PBR 아틀라스와 Unity 배치까지 게임 프랍을 제작합니다"
-  default_prompt: "$prop-maker 사용 예시로 인쇄 공방 소품과 공용 재질을 만들고, Blender 원본과 Unity 배치 예시를 준비해 주세요."
+  short_description: "Create 3D props, editable OBJ drafts and Blender assets"
+  default_prompt: "Use $prop-maker to design a wall-mounted cable reel with continuous edge loops and show its untextured silhouette."

@@ -1,42 +1,50 @@
 ---
 name: prop-maker
-description: Build and optimize 3D props and modular sets in Blender. Use for continuous hard-surface topology, rigid parts, replacing small geometry with normal detail, shared PBR atlases, weathering, FBX or GLB export, and Unity URP prefabs. 게임 프랍 제작, 하드서피스 메시 흐름 정리, 정점 최적화, 아틀라스, 노멀 맵, 웨더링, 배치 프리팹에 사용합니다.
+description: Create and optimize 3D game props and modular sets. Use for Blender modeling, hard-surface edge loops, connected meshes, OBJ drafts, PBR atlases, weathering, FBX or GLB export and Unity URP prefabs. 게임 프랍 제작과 메시 최적화. ゲーム小物の3Dモデリング。游戏道具建模。Modelado de objetos 3D para videojuegos.
 ---
 
 # Prop-Maker
 
-사용자가 원하는 물건과 설치 조건을 파악한 뒤, 실제로 열 수 있는 3D 원본과 필요한 형식을 제작합니다. 결과 설명과 사용 안내는 사용자의 언어로 작성합니다.
+Produce editable props for the requested setting. Respond in the user's language. Resolve the bundled files relative to the directory containing this `SKILL.md`. Keep user recipes and output in the working directory so the installed skill can remain read-only.
 
-## 설계
+## Choose an execution path
 
-- 기존 모델이나 프로젝트가 있으면 단위, 기준축, 카메라 거리, 재질 파이프라인과 출력 관례를 먼저 확인합니다. 사용자가 지정한 도구와 형식을 우선합니다.
-- 규격이 중요한 물건은 도면이나 수치표부터 만듭니다. 외곽 치수, 바닥 또는 부착면, 축 중심, 잡는 높이, 좌우 대칭과 가동 여유를 기록합니다. 임의로 정한 수치는 가정으로 표시합니다. 이미지로부터 치수를 추론할 때 원근 왜곡을 고려합니다.
-- **3D 실루엣을 먼저 확인합니다.** 재질과 노멀 맵을 끄고 정면·사선·측면에서 돌려 봅니다. 외곽선, 안쪽 틈, 서로 가리는 순서, 접촉 그림자와 물건의 용도를 알아보게 하는 형상을 표시합니다. 릴에 감긴 전선처럼 가닥의 두께와 풀리는 경로가 중요한 부분은 메시로 만듭니다. [형상과 배치](references/authoring.md)의 기준을 따릅니다.
-- **엣지 루프를 먼저 설계합니다.** 윤곽이 바뀌는 단면과 분기가 필요한 곳을 정하고, 휘어지는 방향을 따라 사각 면을 잇습니다. 분할 수가 바뀌는 지점은 가급적 평평한 면에서 처리합니다. 중복 정점과 겹친 엣지를 정리하고, 루프를 지웠을 때 여러 시점에서 형태와 음영이 유지되는지 확인합니다.
-- 정적 소품은 기본적으로 **한 오브젝트에 하나의 연결된 닫힌 셸**로 제작합니다. 손잡이, 다리, 전선처럼 본체에서 갈라지는 곳에는 부착면을 비우고 경계의 정점과 모서리를 공유해 새 단면을 뽑습니다. 안쪽 마개와 겹친 면을 제거합니다. 재질 경계는 면과 UV로 표현합니다.
-- 따로 움직이는 부품은 실제 회전축에 원점을 두고 각각 하나의 닫힌 셸로 만듭니다. 반복 부품은 메시 데이터를 공유합니다. 실제로 떨어져 있는 물체를 연결하려고 보이지 않는 다리를 추가하거나 가까운 정점을 일괄 용접하지 않습니다. 별개 물체는 배치로 조합합니다.
-- 실루엣에 영향이 작은 홈·각인·매립 나사·얕은 장식은 해당 면의 노멀 맵으로 표현합니다. [전용 타일과 요철](references/materials.md)을 참고해 UV가 덮는 실제 길이를 지정합니다. 채색만 필요한 표식은 높이를 0으로 둡니다. 돌출부가 크게 보이거나 윤곽을 가르는 디테일은 형상을 유지합니다.
-- 세트를 요청받으면 큰 구조물, 기능을 드러내는 중간 크기 소품, 작은 흔적을 사용 위치별로 구성합니다. 색상 변형, 조합, 원본 모델의 수를 따로 집계합니다. 이동 통로, 설치면, 연장 모듈의 끝점이 맞는 배치 예시를 만듭니다.
+- Check which tools the **current session** can run. A remote session may have a different filesystem and different software from the user's computer.
+- With Blender 4.5, deliver the full package. Blender includes Python and NumPy. Use the executable's full path if needed.
+- With Python 3.10+ alone, validate the design and export an editable OBJ draft with base colors. Include the recipe and the full Blender command when the user needs the final package. Explain what remains to be baked or verified.
+- If the session can only produce text or files, provide the recipe, dimensions, and exact run commands. Clearly mark unexecuted steps. No specific model provider, API key or MCP server is required.
 
-## 제작
+## Design
 
-1. [형상과 배치](references/authoring.md)를 읽고 새 제작 파일에 `Kit(..., unwrap=True)`를 지정합니다. [전선 릴](assets/printshop_reel.py)처럼 복합 형상은 `Surface`의 열린 경계를 이어 만듭니다. 단순 회전체나 관은 `lathe` 또는 `pipe`만으로도 만들 수 있습니다. 새 요청에 맞춰 설계하고 예제 파일은 보존합니다.
-2. 뒷면, 안쪽, 하단, 턱과 마개 경계에 `seam`으로 심을 지정합니다. 원통은 길이 방향으로 한 줄을 열고 구멍 주변의 흐름을 유지합니다. [재질과 UV](references/materials.md)를 따라 색과 표면 요철을 지정하고 UV0에 겹침 없이 펼쳐 공용 아틀라스에 굽습니다. 외부 PBR 소스나 내장 절차 재질을 사용할 수 있습니다.
-3. 아래 명령에서 `<skill>`은 이 파일을 포함한 디렉터리입니다. 출력은 새 폴더를 사용합니다. 외부에서 받은 제작 파일은 일반 Python 코드이므로 실행 전에 내용을 확인합니다.
+- Check existing units, axes, material pipeline, camera distance and export conventions. Follow the user's preferred tools and formats.
+- For dimension-sensitive parts, start with a drawing or table. Record the envelope, contact or mounting plane, axle centers, grip height, symmetry and clearances. Mark estimated dimensions and account for perspective in reference images.
+- **Check the 3D silhouette.** Inspect the untextured object from the front, an oblique angle and the side. Look at outlines, negative space, occlusion, contact shadows and the features that identify the object. Keep real geometry for visible windings, a loose lead and other features whose depth or path matters. See [modeling and placement](references/authoring.md).
+- **Plan edge loops before adding detail.** Place sections where curvature changes. Follow the form with quads and terminate extra loops on flat areas. Remove duplicate positions and overlapping edges where surfaces join. Check that removing a loop preserves shape, shading and connections from multiple views.
+- Default to **one connected, closed shell per rigid part**. For a handle, leg or cable, open a boundary and reuse its vertex indices. Remove hidden caps and intersecting faces. Use face assignments and UVs for material changes.
+- Put moving parts on their real pivots. Share mesh data for repeated components. Preserve genuine gaps and use placements for separate objects. Avoid hidden bridges and indiscriminate distance welding.
+- Use [normal detail](references/materials.md) for shallow grooves, engraving and flush screws. Specify the physical span of the mapped surface. Set relief height to zero for painted markings. Keep protrusions that affect the silhouette.
+- For a set, organize large structures, functional props and small details by use. Distinguish unique models from color variants and arrangements. Check walkways, mounting planes and module endpoints in a sample layout.
+
+## Build
+
+1. Read [the modeling guide](references/authoring.md) and write a new recipe with `build()` returning `Kit(..., unwrap=True)`. For complex surfaces follow the [cable reel](assets/printshop_reel.py) and extend open boundaries with `Surface`. Use `lathe` or `pipe` for simple profiles. Leave the bundled examples intact.
+2. Mark seams on backs, undersides, inner edges, steps and caps. Open cylindrical strips along their length. Follow the [materials guide](references/materials.md) for procedural or external PBR inputs. Unwrap without overlaps and bake to one shared UV0 atlas.
+3. Substitute the actual paths below. Review external recipes before running them because they execute Python. Choose a new output folder for every export. Omit `--recipe` to use the print studio example.
 
 ```sh
 python "<skill>/scripts/make.py" --recipe "<recipe>.py" --validate-only
+python "<skill>/scripts/make.py" --recipe "<recipe>.py" --draft-obj --out "<new-draft>"
 blender --background --factory-startup -t 4 --python-exit-code 1 --python "<skill>/scripts/make.py" -- --recipe "<recipe>.py" --out "<new-output>" --size 4096
 ```
 
-첫 명령은 일반 Python 3.10 이상에서 연결 상태, 치수와 요철 타일을 점검합니다. 셸이 둘 이상이면 연결부의 단면과 열린 경계를 고칩니다. 두 번째 명령은 Blender 4.5에서 면의 관통, UV 겹침과 뒤집힘을 점검하고 실제 파일을 만듭니다. Blender가 PATH에 없으면 실행 파일 경로를 사용합니다. 기본 예제는 `--recipe`를 생략합니다. 시안은 `--skip-render`로 비용을 줄일 수 있습니다. 최종 해상도는 실제 용도와 텍셀 밀도에 맞춥니다.
+Run the commands appropriate to the chosen path. Validation checks dimensions, shell connectivity and relief specifications. The OBJ draft retains faces, meter-scale positions and basic MTL colors. Keep pairs together. It omits pivot metadata, UVs, PBR textures and layouts. The full Blender build checks for intersecting surfaces and overlapping or flipped UVs. Set texture resolution for the use case. Add `--skip-render` to skip only the preview renders.
 
-4. Unity용 프리팹을 요청받은 경우 [URP 가져오기](references/unity.md)의 선택형 임포터를 사용합니다. 기존 프로젝트의 임포트 규칙이 있다면 그 규칙에 맞춥니다. 게임 로직, 충돌체, 실제 씬 배치는 요청 범위에 있을 때만 변경합니다.
+4. For Unity prefabs, follow [URP import](references/unity.md) and respect existing importer rules. Change gameplay logic, colliders and scene placements only within the requested scope.
 
-## 검수와 전달
+## Verify and deliver
 
-- `index.html`에서 전체 윤곽과 재질을 확인합니다. 접지, 맞물림, 피벗, 음영이 의심되는 부분은 원본 형상이나 회전 테스트로 확인합니다. 벽걸이와 천장형은 실제 설치 방향에서도 봅니다.
-- Blender 편집 모드에서 연결 선택으로 고정 부분이 전부 선택되는지 확인합니다. `UV/`의 전개도에서 좁게 눌린 섬, 불필요한 분절, 여백과 배율을 살핍니다. 심 양쪽의 노멀 방향과 색 번짐을 확인하고 심과 전개도가 남은 원본을 전달합니다.
-- 메시를 정리할 때는 전후의 시점과 배율을 맞춰 단색 모델과 와이어프레임을 비교합니다. 전선은 감김 간격, 관통 여부, 마지막 감김에서 이어지는 방향을 확인합니다. 비스듬한 조명에서 노멀의 오목·볼록 방향을 살핍니다. 삼각형 수, 편집 원본의 정점 수, UV와 노멀 경계에서 분리된 내보내기 정점 수를 구분해 보고합니다. 반복 부품의 집계 기준도 밝힙니다.
-- 새 배치의 방향·치수·가동 여유를 확인합니다. Unity 확인이 필요하면 원본 FBX 연결, 재질, 노멀, 배치의 크기와 피벗을 검사합니다. 수정한 범위와 영향을 받는 결과만 다시 검사합니다.
-- 편집 원본, 내보낸 모델, 텍스처, 배치, 도감의 실제 경로와 사용법을 제공합니다. 적용 범위, 추정한 규격, 확인하지 못한 환경이나 기능을 구분해서 알립니다. 공개용 예제에는 모델 제작에 사용한 개별 프로젝트의 정보와 개인 경로를 넣지 않습니다.
+- Inspect the actual output. Use `index.html` for full builds. Check pivots, contact, clearance, shading and the intended orientation of wall and ceiling mounts.
+- Check linked selection in Blender and inspect `UV/` for distortion, excess splits, padding and scale. Check normal direction across seams and color bleed. Keep authored seams in the editable source.
+- For optimization, compare clay views and wireframes at matching angles and scale. Check cable spacing, intersections and tangential release. Report triangles, source vertices and exported vertex counts separately. Explain how instances are counted.
+- When Unity verification is needed, check the FBX reference, materials, normals, scale and pivots. Retest only affected results.
+- Provide actual paths to the recipe and available models, maps, layouts and catalog. State assumptions and verification gaps. Keep private project names and personal paths out of public examples.

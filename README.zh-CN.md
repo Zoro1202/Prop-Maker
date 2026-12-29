@@ -1,0 +1,116 @@
+# Prop-Maker
+
+[English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
+
+Prop-Maker 能根据实际尺寸制作可编辑的游戏道具，保持循环边连贯，让多个道具共用 PBR 纹理，并为活动部件设置正确的旋转轴心。它遵循 [Agent Skills 标准](https://agentskills.io/specification)，也可以直接在终端中运行示例。
+
+**[下载技能 ZIP 包](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [完整源码](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [技能说明](prop-maker/SKILL.md)
+
+![印刷工坊内的活字推车、油墨柜、电缆卷盘和两盏工作灯](docs/PrintCorner.png)
+
+## 安装
+
+在下表中找到你使用的智能体，将**技能 ZIP 包**解压到对应的目录下。解压后，该目录中应有 `prop-maker/SKILL.md`。如果下载的是完整源码，请在仓库根目录下用 Python 3.10 或更高版本运行对应的安装命令。
+
+| 智能体 | 个人技能目录 | 从源码安装 |
+|---|---|---|
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `python install.py claude` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills)、[Gemini CLI](https://geminicli.com/docs/cli/skills/)、[Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)、[OpenCode](https://opencode.ai/docs/skills/) | `~/.agents/skills/` | `python install.py shared` |
+| [VS Code 中的 GitHub Copilot](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) | `~/.copilot/skills/` | `python install.py copilot` |
+| [Cursor](https://cursor.com/docs/context/skills) | `~/.cursor/skills/` | `python install.py cursor` |
+
+用 `python install.py claude shared` 可以一次安装到多个位置。若只想为某个项目安装，请在该项目的根目录下运行命令，在命令末尾加上 `--project .`，并使用 `install.py` 的完整路径。按上表顺序，各自的项目级目录为 `.claude/skills/`、`.agents/skills/`、`.github/skills/` 和 `.cursor/skills/`。如果已有副本的内容不同，安装程序会保留原文件。若智能体已从其他位置加载 `prop-maker`，请更新那份副本，避免重复安装。
+
+**Claude 网页版和 Cowork** 用户可将[技能 ZIP 包](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)上传至 [Claude 技能设置](https://claude.ai/customize/skills/yours)。按照[上传格式要求](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)，压缩包的顶层应只有一个技能文件夹。要在远程会话中完整导出模型，远程环境本身需要能运行 Blender。
+
+## 向智能体提出请求
+
+新建会话后，在 Claude Code 中输入 `/prop-maker`，在 Codex 中输入 `$prop-maker`，也可以直接在请求中提及 Prop-Maker。在 Gemini CLI 中，输入 `/skills list` 可查看可用技能。如果智能体只支持文件访问，请让它读取 [SKILL.md](prop-maker/SKILL.md)，并保持配套文件夹的相对位置不变。
+
+```text
+请用 Prop-Maker 为印刷工坊制作一辆活字推车和一个油墨柜。
+推车由一个车身和四个能独立旋转的车轮组成。
+两侧把手的长度要一致，四个车轮的接地点要在同一高度。
+两个道具共用一张 4K 纹理图集，并展示它们在场景中的摆放效果。
+```
+
+请说明道具尺寸、安装面、活动部件和常用的相机距离。智能体可以用你的语言回复。随附的示例模型目录使用韩文标签。
+
+## 运行示例
+
+在仓库根目录下运行以下命令。如果使用解压后的技能包，请进入包含 `prop-maker/` 的目录。每次运行时都要指定一个尚不存在的输出目录。
+
+| 运行环境 | 功能 |
+|---|---|
+| Python 3.10+ | 验证尺寸和网格连通性，或导出可编辑的 OBJ 模型并用 MTL 保存基本颜色。草模会保留原始面和各部件装配后的位置。 |
+| Blender 4.5 LTS | 展开 UV、检查面相交、烘焙 PBR 贴图并导出完整套件。Blender 自带 Python 和 NumPy。 |
+| Unity 6 + URP | 可按需生成引用已导出 FBX 和材质的预制体。 |
+
+```sh
+python prop-maker/scripts/make.py --validate-only
+python prop-maker/scripts/make.py --draft-obj --out ./shape-draft
+```
+
+每个 OBJ 文件都应与对应的 MTL 放在同一目录。草模不含 UV、烘焙贴图、轴心元数据和场景布局。用同一份建模脚本在 Blender 中运行即可导出完整套件。
+
+```sh
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --out ./example-output --size 4096
+```
+
+如果 Blender 不在 `PATH` 中，请使用可执行文件的完整路径。在 PowerShell 中，若路径用引号括起，请在路径前加上 `&`。打开 `example-output/index.html` 即可检查结果。
+
+| 输出 | 内容 |
+|---|---|
+| `Blender/` | 可编辑的模型集和场景布局 |
+| `Models/` | 每个道具单独导出的 FBX 文件，活动部件保留独立轴心 |
+| `GLB/` | 内嵌 PBR 纹理的模型集和场景布局 |
+| `Textures/` | BaseColor、Normal、ORM 和 Mask 贴图 |
+| `UV/` | 共用图集的 UV0 展开图，不同网格用不同颜色标识 |
+| `Previews/` | 单个模型和场景布局的渲染图 |
+| `Manifest.json` | 尺寸、轴心、壳体数量、原始模型和 GLB 的顶点数、接缝、UV 岛及摆放信息 |
+
+![活字推车的车身为一体式网格，四个车轮共用同一份网格数据](docs/TypeCart.png)
+
+每个车轮都有独立的旋转轴心。四个车轮共用同一份网格数据，从轮毂经轮辋到轮胎，整个截面连续相接。
+
+## 电缆卷盘的轮廓与布线
+
+![关闭纹理后，从正面、斜侧面和侧面观察电缆卷盘](docs/ReelShape.png)
+
+上图以相同比例展示了[电缆卷盘](prop-maker/assets/printshop_reel.py)的三个视角。正面可以看清电缆从哪里引出，侧面则能看到电缆在卷筒上方绕过三次，以及各圈之间的间隙。电缆本身由网格建模，沉头螺钉和浅环槽用法线贴图表现。
+
+| 原来的出线位置 | 连续绕制的电缆 | 应用 4K 材质后的效果 |
+|---|---|---|
+| ![从卷筒侧面突出的电缆](docs/ReelBefore.png) | ![沿电缆延伸的四边面布线，红线表示 UV 接缝](docs/ReelAfter.png) | ![制作完成的壁挂式电缆卷盘](docs/CordReel.png) |
+| 662 个三角面 · 333 个原始顶点 | 1,332 个三角面 · 668 个原始顶点 | 1 个闭合壳体 · 14 个 UV 岛 |
+
+电缆沿卷轴从后向前缠绕。垂下的线段沿最后一圈的切线方向引出，与最后一圈共用截面上的 8 个顶点。卷筒和电缆在相同的角度位置分段。多出的边在平整的安装板表面收束，因此倒角处的每圈外轮廓只需保留 8 个角点。
+
+模型目录按部件对比原始模型和 GLB 的顶点数。导出时，顶点会在 UV 接缝和法线不连续处拆分，卷盘的顶点数因此从 668 增至 973。推车的四个车轮在表中各占一行，在 GLB 中共用同一份网格数据。
+
+## 静态道具的 UV
+
+`Kit(..., unwrap=True)` 会检查每个刚性部件是否构成单一闭合壳体。Blender 沿预先标记的接缝展开 UV，检查 UV 岛是否翻转或重叠，再将颜色和法线信息转移到同一个 UV0 通道。
+
+![印刷工坊共用图集中的 UV 岛](docs/Workshop.svg)
+
+五个道具共用一张 4K 图集。车轮只在图集中出现一次。可从模型目录打开 UV 展开图，检查接缝数量和 UV 岛间距。
+
+```text
+请用 Prop-Maker 制作壁挂式电缆卷盘，整个模型由一个闭合壳体构成。
+让电缆的循环边沿最后一圈延伸到自由端，将浅槽和螺钉烘焙到法线贴图中。
+展示关闭纹理后的正面、斜侧面和侧面视图，再用同一视角对比修改前后的线框和顶点数。
+```
+
+## 制作其他道具
+
+将[建模指南](prop-maker/references/authoring.md)中的展示架示例保存为 `my_props.py`。在 `build()` 中定义调色板、网格、部件和摆放位置。[印刷工坊建模脚本](prop-maker/assets/printshop.py)展示了更复杂的形体。`--recipe` 会执行 Python 代码，请在运行前检查脚本内容。
+
+```sh
+python prop-maker/scripts/make.py --recipe ./my_props.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe ./my_props.py --out ./my-output --size 2048
+```
+
+图集支持 1024、2048 和 4096 三种分辨率。加上 `--skip-render` 可跳过预览图渲染。外部 PBR 贴图、做旧和表面凹凸效果的制作方法请参阅[材质指南](prop-maker/references/materials.md)。
+
+使用 [Unity URP](prop-maker/references/unity.md) 时，将[导入工具](prop-maker/assets/Editor/PropMakerImporter.cs)复制到 `Assets/Editor`。选择 **Tools → Prop Maker → Import Folder...**，再选中包含 `Manifest.json` 的文件夹。布局预制体会出现在 `Assets/PropMaker/<slug>/Layouts`。请在自己的场景中设置游戏逻辑、碰撞体和摆放位置。

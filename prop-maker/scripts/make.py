@@ -1,4 +1,4 @@
-"""Build a trusted local recipe in a new output folder, using Blender 4.5 in background mode."""
+"""Build a trusted recipe with Blender 4.5, or validate and draft using Python alone."""
 import argparse
 from contextlib import contextmanager
 import json
@@ -24,7 +24,10 @@ def options():
     parser.add_argument("--seed", type=int, default=47)
     parser.add_argument("--samples", type=int, default=10)
     parser.add_argument("--skip-render", action="store_true")
-    parser.add_argument("--validate-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--validate-only", action="store_true")
+    mode.add_argument("--draft-obj", action="store_true",
+                      help="Write editable OBJ and base-color MTL files without Blender or UV baking")
     argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]
     args = parser.parse_args(argv)
     if args.samples < 1:
@@ -361,6 +364,22 @@ def prepare_models(kit, manifest, args, temp):
     return templates
 
 
+@contextmanager
+def new_output(dest):
+    """Publish only a completed tree, without writing into an existing folder."""
+    if dest.exists() or dest.is_symlink():
+        raise FileExistsError(f"Choose a new output path, already exists: {dest}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".prop-build-", dir=dest.parent) as folder:
+        temp = Path(folder) / "pack"
+        temp.mkdir()
+        yield temp
+        if dest.exists() or dest.is_symlink():
+            raise FileExistsError(dest)
+        temp.rename(dest)
+    print("OK", dest, flush=True)
+
+
 def build(args):
     kit = load_recipe(args.recipe)
     manifest = kit.manifest(args.size)
@@ -373,25 +392,25 @@ def build(args):
             print(row["id"], row["size"], row["triangles"], "triangles | detail tiles", tiles)
             for name, info in row["topology"].items():
                 source = " / shares " + info["sharedWith"] if "sharedWith" in info else ""
-                print(f'  {name}: {info["shells"]} shells, {info["patches"]} patches, '
-                      f'{info["triangles"]} triangles{source}')
+                print(f'  {name}: {info["shells"]} closed shell(s), {info["patches"]} patches, '
+                      f'{info["vertices"]} source vertices, {info["triangles"]} triangles{source}')
+        return
+    dest = args.out.absolute()
+    if args.draft_obj:
+        from draft_obj import write
+        with new_output(dest) as temp:
+            write(kit, temp)
         return
     if not bpy.app.background:
         raise RuntimeError("Run from a separate Blender --background process")
     if kit.slug.lower()=="layouts" and kit.clusters:
         raise ValueError("Use a slug other than layouts so the two boards have distinct names")
-    dest = args.out.absolute()
-    if dest.exists() or dest.is_symlink():
-        raise FileExistsError(f"Choose a new output path, already exists: {dest}")
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.context.preferences.filepaths.save_version = 0
-    bpy.context.scene.unit_settings.system = "METRIC"
-    # Only move a completed tree into the selected destination.
-    with tempfile.TemporaryDirectory(prefix=".prop-build-", dir=dest.parent) as folder:
-        temp = Path(folder) / "pack"
+    with new_output(dest) as temp:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.context.preferences.filepaths.save_version = 0
+        bpy.context.scene.unit_settings.system = "METRIC"
         for child in ("Models", "Textures", "GLB", "Blender", "Previews"):
-            (temp / child).mkdir(parents=True)
+            (temp / child).mkdir()
         templates = prepare_models(kit, manifest, args, temp)
         export_board(templates, manifest["assets"], kit.slug, temp, individual=True)
         if kit.clusters:
@@ -406,16 +425,18 @@ def build(args):
         (temp / "Manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False)+"\n", encoding="utf-8")
         catalog.write(temp, manifest)
-        if dest.exists() or dest.is_symlink():
-            raise FileExistsError(dest)
-        temp.rename(dest)
-    print("OK", dest, flush=True)
 
 
 if __name__ == "__main__":
     config = options()
-    if not config.validate_only:
-        import bpy
+    if not (config.validate_only or config.draft_obj):
+        try:
+            import bpy
+        except ModuleNotFoundError as error:
+            if error.name != "bpy":
+                raise
+            raise SystemExit("Run the full export with Blender --background --python make.py -- "
+                             "or add --draft-obj to the Python command for an editable shape draft.")
         import bmesh
         from mathutils import Matrix, Vector
         import atlas

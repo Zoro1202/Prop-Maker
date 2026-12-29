@@ -1,0 +1,116 @@
+# Prop-Maker
+
+[English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
+
+Crea objetos editables para videojuegos a partir de medidas, con bucles de aristas continuos, texturas PBR compartidas y pivotes listos para animar. Prop-Maker sigue el [estándar Agent Skills](https://agentskills.io/specification). También puedes ejecutar el ejemplo directamente desde una terminal.
+
+**[Descargar el ZIP de la habilidad](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [Código fuente completo](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [Instrucciones de la habilidad](prop-maker/SKILL.md)
+
+![Taller de imprenta con un carro para tipos móviles, un armario para tintas, un enrollacables y dos lámparas de trabajo](docs/PrintCorner.png)
+
+## Instalación
+
+Busca tu agente en la tabla. Descomprime el **ZIP de la habilidad** en la carpeta indicada para que dentro quede `prop-maker/SKILL.md`. Si has descargado el código fuente completo, ejecuta el comando desde la raíz del repositorio con Python 3.10 o una versión posterior.
+
+| Agente | Carpeta de habilidades personales | Instalación desde el código fuente |
+|---|---|---|
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `python install.py claude` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills), [OpenCode](https://opencode.ai/docs/skills/) | `~/.agents/skills/` | `python install.py shared` |
+| [GitHub Copilot en VS Code](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) | `~/.copilot/skills/` | `python install.py copilot` |
+| [Cursor](https://cursor.com/docs/context/skills) | `~/.cursor/skills/` | `python install.py cursor` |
+
+Puedes combinar varios destinos con `python install.py claude shared`. Para instalar la habilidad en un solo proyecto, añade `--project .` al comando y ejecútalo desde la raíz del proyecto con la ruta completa de `install.py`. Las carpetas de proyecto son `.claude/skills/`, `.agents/skills/`, `.github/skills/` y `.cursor/skills/`, respectivamente. El instalador conserva las copias existentes que difieran de la nueva. Si tu agente ya detecta `prop-maker` en otra ubicación, actualiza esa copia para evitar duplicados.
+
+**Claude en la web y Cowork.** Sube el [ZIP de la habilidad](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip) desde la [configuración de habilidades de Claude](https://claude.ai/customize/skills/yours). El [formato de carga](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) exige una única carpeta de habilidad en la raíz del ZIP. Para realizar una exportación completa desde una sesión remota, el entorno de esa sesión debe tener acceso a Blender.
+
+## Cómo pedirle un modelo a tu agente
+
+Inicia una sesión nueva. Usa `/prop-maker` en Claude Code, `$prop-maker` en Codex o menciona Prop-Maker en tu solicitud. En Gemini CLI, `/skills list` muestra las habilidades disponibles. Si tu agente solo tiene acceso a archivos, indícale la ruta de [SKILL.md](prop-maker/SKILL.md) y conserva junto a él las carpetas que lo acompañan.
+
+```text
+Usa Prop-Maker para crear un carro para tipos móviles y un armario para tintas de imprenta.
+El carro debe tener un solo cuerpo y cuatro ruedas que giren de forma independiente.
+Haz que las dos asas midan lo mismo y que todas las ruedas toquen el suelo a la misma altura.
+Usa un atlas de texturas 4K compartido y muestra ambos objetos en una escena de ejemplo.
+```
+
+Indica las dimensiones, la superficie de montaje, las piezas móviles y la distancia habitual de la cámara. El agente puede responder en tu idioma. Las etiquetas del catálogo de ejemplo están en coreano.
+
+## Ejecución del ejemplo
+
+Ejecuta los comandos desde la raíz del repositorio. Si has descomprimido la habilidad, sitúate en la carpeta que contiene `prop-maker/`. Elige una carpeta de salida nueva para cada ejecución.
+
+| Entorno | Resultado |
+|---|---|
+| Python 3.10+ | Comprueba las dimensiones y la conectividad de la malla o exporta geometría OBJ editable con colores básicos en un archivo MTL. El borrador conserva las caras originales y la posición de las piezas en el conjunto. |
+| Blender 4.5 LTS | Despliega las UV, comprueba las intersecciones, hornea los mapas PBR y exporta el conjunto completo. Blender incluye Python y NumPy. |
+| Unity 6 con URP | Permite crear prefabs vinculados a los archivos FBX y los materiales exportados. |
+
+```sh
+python prop-maker/scripts/make.py --validate-only
+python prop-maker/scripts/make.py --draft-obj --out ./shape-draft
+```
+
+Guarda cada OBJ junto a su MTL. Los borradores omiten las UV, las texturas horneadas, los metadatos de los pivotes y la distribución de los objetos en la escena. Para obtener el paquete completo, usa la misma receta en Blender.
+
+```sh
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --out ./example-output --size 4096
+```
+
+Si Blender no está en `PATH`, usa la ruta completa del ejecutable. En PowerShell, escribe `&` antes de la ruta entre comillas. Abre `example-output/index.html` para revisar los resultados.
+
+| Salida | Contenido |
+|---|---|
+| `Blender/` | Conjunto de modelos editables y escena de ejemplo |
+| `Models/` | Archivos FBX individuales con pivotes independientes para las piezas móviles |
+| `GLB/` | Conjunto de modelos y escena con texturas PBR integradas |
+| `Textures/` | BaseColor, Normal, ORM y Mask |
+| `UV/` | Diagramas del canal UV0 de los atlas compartidos, con un color por malla |
+| `Previews/` | Renders de cada modelo y de las escenas |
+| `Manifest.json` | Dimensiones, pivotes, número de superficies cerradas, recuentos de vértices del original y del GLB, costuras, islas UV y posiciones |
+
+![Carro para tipos móviles con un cuerpo de una sola pieza y cuatro ruedas que comparten una malla](docs/TypeCart.png)
+
+Cada rueda tiene su propio pivote. Las cuatro comparten una única malla con un perfil continuo que va desde el buje hasta el neumático, pasando por la llanta.
+
+## Silueta y flujo de aristas del enrollacables
+
+![Enrollacables sin texturas en vistas frontal, oblicua y lateral](docs/ReelShape.png)
+
+Las tres vistas muestran el [enrollacables](prop-maker/assets/printshop_reel.py) a la misma escala. La vista frontal permite ver por dónde sale el cable. De lado se distinguen los tres tramos que pasan por encima del tambor y los huecos entre ellos. El cable está modelado en 3D. Los tornillos avellanados y los anillos de poco relieve se representan con un mapa de normales.
+
+| Salida anterior del cable | Bobinado continuo | Material 4K terminado |
+|---|---|---|
+| ![Cable que sobresale de la pared del tambor](docs/ReelBefore.png) | ![Bucles de cuadriláteros a lo largo del cable con las costuras UV en rojo](docs/ReelAfter.png) | ![Enrollacables de pared terminado](docs/CordReel.png) |
+| 662 triángulos · 333 vértices originales | 1332 triángulos · 668 vértices originales | 1 superficie cerrada · 14 islas UV |
+
+El cable se enrolla desde la parte posterior del eje hacia la delantera. El tramo que cuelga sigue la tangente de la última vuelta y comparte con ella una sección transversal de ocho vértices. Las divisiones angulares del tambor y del cable coinciden. Las aristas adicionales terminan en la superficie plana de la placa de montaje, de modo que cada contorno biselado conserva solo ocho esquinas.
+
+El catálogo compara el número de vértices de cada pieza en el original y en el GLB. Las divisiones en las costuras UV y en los cambios de normal hacen que los 668 vértices originales del enrollacables se conviertan en 973 al exportar. Cada rueda ocupa una fila en la tabla de piezas y las cuatro comparten una sola malla en el GLB.
+
+## Coordenadas UV de los objetos estáticos
+
+`Kit(..., unwrap=True)` comprueba que cada pieza rígida forme una única superficie cerrada. Blender despliega las UV por las costuras marcadas, comprueba si hay islas invertidas o superpuestas y transfiere los colores y las normales a un único canal UV0.
+
+![Islas UV del atlas compartido del taller de imprenta](docs/Workshop.svg)
+
+Los cinco objetos comparten un atlas 4K. La rueda solo aparece una vez. Abre el diagrama UV desde el catálogo para comprobar el número de costuras y la separación entre las islas.
+
+```text
+Usa Prop-Maker para modelar un enrollacables de pared como una sola superficie cerrada.
+Prolonga los bucles de aristas del cable hasta el extremo libre y hornea las ranuras poco profundas y los tornillos en el mapa de normales.
+Muestra vistas sin texturas de frente, en ángulo y de lado. Compara después las mallas en modo alámbrico y los recuentos de vértices desde el mismo ángulo.
+```
+
+## Cómo crear otro objeto
+
+Guarda el ejemplo del expositor de la [guía de modelado](prop-maker/references/authoring.md) como `my_props.py`. Define la paleta, la malla, las piezas y sus posiciones en `build()`. La [receta del taller de imprenta](prop-maker/assets/printshop.py) muestra formas más complejas. Revisa las recetas antes de usarlas porque `--recipe` ejecuta código Python.
+
+```sh
+python prop-maker/scripts/make.py --recipe ./my_props.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe ./my_props.py --out ./my-output --size 2048
+```
+
+Los tamaños de atlas admitidos son 1024, 2048 y 4096. Añade `--skip-render` para omitir los renders de vista previa. Consulta la [guía de materiales](prop-maker/references/materials.md) para trabajar con mapas PBR externos, desgaste y relieve.
+
+Para usar [Unity URP](prop-maker/references/unity.md), copia el [importador](prop-maker/assets/Editor/PropMakerImporter.cs) en `Assets/Editor`. Elige **Tools → Prop Maker → Import Folder...** y selecciona la carpeta que contiene `Manifest.json`. Los prefabs de la escena aparecen en `Assets/PropMaker/<slug>/Layouts`. Configura el comportamiento de los objetos, los colliders y la ubicación de cada elemento en tu propia escena.

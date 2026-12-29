@@ -1,0 +1,116 @@
+# Prop-Maker
+
+[English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
+
+Prop-Maker は、実寸に合わせて編集可能なゲーム用プロップを制作するスキルです。形状に沿ってエッジループをつなぎ、複数のモデルで PBR テクスチャを共有し、可動部の回転軸にピボットを設定します。[Agent Skills 標準仕様](https://agentskills.io/specification)に準拠しており、ターミナルからサンプルを直接実行することもできます。
+
+**[スキルの ZIP をダウンロード](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [ソースコード一式](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [スキルの指示書](prop-maker/SKILL.md)
+
+![活字を運ぶ台車、インキ収納棚、ケーブルリール、2 種類の作業灯を配置した印刷工房](docs/PrintCorner.png)
+
+## インストール
+
+お使いのエージェントに合わせて、下表のフォルダーに**スキルの ZIP** を展開します。展開先の直下に `prop-maker/SKILL.md` があることを確認してください。ソースコード一式をダウンロードした場合は、リポジトリのルートで Python 3.10 以降を使って表のコマンドを実行します。
+
+| エージェント | 個人用スキルの保存先 | ソースからインストールするコマンド |
+|---|---|---|
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `python install.py claude` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills)、[Gemini CLI](https://geminicli.com/docs/cli/skills/)、[Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)、[OpenCode](https://opencode.ai/docs/skills/) | `~/.agents/skills/` | `python install.py shared` |
+| [VS Code の GitHub Copilot](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) | `~/.copilot/skills/` | `python install.py copilot` |
+| [Cursor](https://cursor.com/docs/context/skills) | `~/.cursor/skills/` | `python install.py cursor` |
+
+`python install.py claude shared` のように複数のインストール先を指定できます。特定のプロジェクトだけで使う場合は、コマンドの末尾に `--project .` を付け、そのプロジェクトのルートで実行します。このとき、`install.py` はフルパスで指定してください。プロジェクト内の保存先は表の上から順に `.claude/skills/`、`.agents/skills/`、`.github/skills/`、`.cursor/skills/` です。インストール先に内容の異なるスキルがある場合、インストーラーは上書きしません。すでに別の場所の `prop-maker` が認識されている場合は、重複を避けるため、そちらを更新してください。
+
+**ブラウザー版 Claude と Cowork** では、[スキルの ZIP](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip) を [Claude のスキル設定](https://claude.ai/customize/skills/yours)からアップロードします。[アップロード形式](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)に合わせて、ZIP の最上位にはスキルフォルダーを 1 つだけ入れます。リモートセッションで一式を書き出すには、そのセッションから Blender を実行できる環境が必要です。
+
+## エージェントへの依頼
+
+新しいセッションを開始します。Claude Code では `/prop-maker`、Codex では `$prop-maker` で呼び出せます。依頼文の中で Prop-Maker を指定しても構いません。Gemini CLI では `/skills list` で利用可能なスキルを確認できます。ファイルの読み取りだけに対応しているエージェントには、付属フォルダーの構成を保ったまま [SKILL.md](prop-maker/SKILL.md) の場所を伝えてください。
+
+```text
+Prop-Maker を使って、印刷工房で活字を運ぶ台車とインキ収納棚を作ってください。
+台車は車体を 1 つにまとめ、4 つの車輪がそれぞれ独立して回転するようにします。
+左右の取っ手の長さをそろえ、すべての車輪が同じ高さで接地するようにしてください。
+台車と収納棚で 4K のテクスチャアトラスを共有し、配置例も見せてください。
+```
+
+寸法、取り付け面、可動部、普段のカメラとモデルの距離も伝えると、用途に合った形状に調整できます。エージェントはお使いの言語で回答できます。付属のサンプルカタログの表示言語は韓国語です。
+
+## サンプルの実行
+
+以下のコマンドはリポジトリのルートで実行します。スキルの ZIP を展開した場合は、`prop-maker/` が入っている親フォルダーから実行します。出力先には毎回、新しいフォルダーを指定してください。
+
+| 実行環境 | できること |
+|---|---|
+| Python 3.10 以降 | 寸法とメッシュの接続を検証できます。形状確認用に、作成時の面構成と組み立てた状態の部品位置を保った編集可能な OBJ と、基本色を指定した MTL を書き出せます。 |
+| Blender 4.5 LTS | UV 展開、面の交差チェック、PBR マップのベイクを行い、成果物一式を書き出します。Python と NumPy は Blender に同梱されています。 |
+| Unity 6 と URP | 必要に応じて、書き出した FBX とマテリアルを参照するプレハブを作成できます。 |
+
+```sh
+python prop-maker/scripts/make.py --validate-only
+python prop-maker/scripts/make.py --draft-obj --out ./shape-draft
+```
+
+OBJ と対応する MTL は同じフォルダーに置いてください。形状確認用のデータには UV、ベイク済みテクスチャ、ピボット情報、配置例が含まれません。一式を書き出すには、同じレシピを Blender で実行します。
+
+```sh
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --out ./example-output --size 4096
+```
+
+Blender が `PATH` に登録されていない場合は、実行ファイルのフルパスを指定します。PowerShell でパスを引用符で囲む場合は、その前に `&` を付けます。出力結果は `example-output/index.html` を開いて確認できます。
+
+| 出力先 | 内容 |
+|---|---|
+| `Blender/` | 編集可能なモデル一式とシーンの配置例 |
+| `Models/` | 可動部ごとにピボットを設定したモデル別の FBX ファイル |
+| `GLB/` | PBR テクスチャを埋め込んだモデル一式と配置例 |
+| `Textures/` | BaseColor、Normal、ORM、Mask |
+| `UV/` | 共有アトラスごとにメッシュを色分けした UV0 展開図 |
+| `Previews/` | モデル単体と配置例のレンダリング画像 |
+| `Manifest.json` | 寸法、ピボット、シェル数、元のモデルと GLB の頂点数、シーム、UV アイランド、配置情報 |
+
+![一体の車体と同じメッシュを共有する 4 つの車輪からなる活字運搬用の台車](docs/TypeCart.png)
+
+車輪にはそれぞれ独立したピボットがあります。ハブからリム、タイヤまで断面が連続した 1 つのメッシュを、4 つの車輪で共有しています。
+
+## ケーブルリールのシルエットとエッジの流れ
+
+![テクスチャを外したリールを正面、斜め、側面から見た様子](docs/ReelShape.png)
+
+[ケーブルリール](prop-maker/assets/printshop_reel.py)を同じ縮尺で 3 方向から見た図です。正面からはケーブルがリールから離れる位置がわかります。側面からはドラムの上を通る 3 本のケーブルと、その間の隙間が見えます。巻いたケーブルはメッシュで形を作り、埋め込まれたねじや浅い環状の溝はノーマルマップで表現しました。
+
+| 変更前のケーブルの取り出し口 | 連続した巻き線 | 4K マテリアルを適用した仕上がり |
+|---|---|---|
+| ![ドラムの側面から突き出したケーブル](docs/ReelBefore.png) | ![ケーブルに沿って続く四角面のループと赤い UV シーム](docs/ReelAfter.png) | ![完成した壁掛け式リール](docs/CordReel.png) |
+| 三角形 662 個 · 元の頂点数 333 | 三角形 1,332 個 · 元の頂点数 668 | 閉じたシェル 1 個 · UV アイランド 14 個 |
+
+ケーブルは巻き軸の奥から手前に向かって巻いています。垂れ下がる部分は最後のひと巻きと断面の 8 頂点を共有し、その位置の接線に沿って伸びています。ドラムとケーブルは円周方向の分割位置をそろえました。余分なエッジは取り付け板の平らな面で終わらせ、面取りした外周の各ループには角を作る 8 頂点だけを残しています。
+
+カタログでは部品ごとに元のモデルと GLB の頂点数を比較できます。リールの頂点数は元のモデルで 668 ですが、UV や法線の境界で頂点が分かれるため、書き出した GLB では 973 になります。車輪は部品表に 1 つずつ表示されますが、GLB 内では同じメッシュを共有します。
+
+## 静的プロップの UV
+
+`Kit(..., unwrap=True)` を指定すると、一体で動く各部品がそれぞれ 1 つの閉じたシェルになっているかを検証します。Blender で指定したシームに沿って UV を展開し、アイランドの反転と重なりをチェックしてから、色と法線の情報を 1 つの UV チャンネル（UV0）に合わせて転写します。
+
+![印刷工房の共有アトラスに配置した UV アイランド](docs/Workshop.svg)
+
+5 種類のプロップで 1 枚の 4K アトラスを共有しています。車輪は 1 つ分だけ展開しています。カタログから UV 展開図を開くと、シームの数やアイランドの間隔を確認できます。
+
+```text
+Prop-Maker で壁掛け式のリールを 1 つの閉じたシェルとしてモデリングしてください。
+巻いたケーブルのエッジループを先端までつなぎ、浅い溝とねじはノーマルマップにベイクしてください。
+テクスチャを外して正面・斜め・側面から見た形を示し、同じ角度で変更前後のワイヤーフレームと頂点数を比較してください。
+```
+
+## 別のプロップを作る
+
+[モデリングガイド](prop-maker/references/authoring.md)にある展示台のサンプルを `my_props.py` として保存します。`build()` の中でパレット、メッシュ、部品、配置を定義します。より複雑な形状を作るときは[印刷工房のレシピ](prop-maker/assets/printshop.py)を参考にしてください。`--recipe` は Python コードを実行するため、事前にレシピの内容を確認してください。
+
+```sh
+python prop-maker/scripts/make.py --recipe ./my_props.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe ./my_props.py --out ./my-output --size 2048
+```
+
+アトラスのサイズは 1024、2048、4096 から選べます。プレビューのレンダリングを省く場合は `--skip-render` を付けます。外部 PBR マップの利用方法、ウェザリング、表面の凹凸については[マテリアルガイド](prop-maker/references/materials.md)をご覧ください。
+
+[Unity URP](prop-maker/references/unity.md) を使う場合は、[インポーター](prop-maker/assets/Editor/PropMakerImporter.cs)を `Assets/Editor` にコピーします。**Tools → Prop Maker → Import Folder...** を選び、`Manifest.json` が入っているフォルダーを指定します。配置例のプレハブは `Assets/PropMaker/<slug>/Layouts` に作成されます。ゲーム内の動作、コライダー、配置はご自身のシーンで設定してください。
