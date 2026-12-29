@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prop-Maker · 3D asset gallery for AI agents</title>
+  <meta name="description" content="See seven Blender props beside example prompts. Rotate the actual meshes, inspect edge loops and UV seams, and open the Python recipes for each model.">
+  <meta name="theme-color" content="#181818">
+  <link rel="canonical" href="https://zoro1202.github.io/Prop-Maker/">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <meta property="og:title" content="Prop-Maker · 3D Asset Creation for AI Agents">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zoro1202.github.io/Prop-Maker/">
+  <meta property="og:description" content="Compare prompts and Blender renders, inspect the original meshes and reuse the Python recipes.">
+  <meta property="og:image" content="https://zoro1202.github.io/Prop-Maker/social-preview.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="A red and silver air-cooled boxer six built with Prop-Maker.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="gallery.css">
+  <script type="module" src="gallery.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M10 5H5v14h14v-5M10 14 20 4M13 4h7v7"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><path d="M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0ZM2 12h20M12 2c5 5 5 15 0 20C7 17 7 7 12 2Z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 6v5h5M4 11a8 8 0 1 1 1 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-previous" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8zM4 15H3V3h12v1"/></symbol>
+  <symbol id="i-copied" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M4 10c-4 2-2 6 8 6s12-4 8-6M17 12a5 5 0 1 0-10 0m2 1 3 3-3 3"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <div class="identity">
+      <img src="mark.svg" width="28" height="32" alt="">
+      <strong>Prop-Maker</strong>
+      <span class="section" data-text="gallery">3D gallery</span>
+    </div>
+    <nav>
+      <label class="language">
+        <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span id="lang-label">EN</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        <select id="locale" aria-label="Language" data-label="language">
+          <option value="en">English</option>
+          <option value="ko">한국어</option>
+          <option value="ja">日本語</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="es">Español</option>
+        </select>
+      </label>
+      <a class="git" href="https://github.com/Zoro1202/Prop-Maker">GitHub <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <a class="download" href="https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> <span data-text="download">Download skill</span></a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Enable JavaScript to rotate the models and switch examples. <a href="https://github.com/Zoro1202/Prop-Maker">See the prompts and renders on GitHub.</a></noscript>
+  <div class="workspace">
+    <section id="viewer" aria-label="Model viewer" data-label="viewer">
+      <div id="stage" tabindex="0" aria-describedby="instructions" role="group">
+        <img src="renders/BoxerSix.webp" id="render" alt="Air-cooled boxer six" fetchpriority="high" draggable="false">
+        <canvas id="mesh" hidden></canvas>
+        <div class="actions">
+          <button data-label="rotate" id="spin"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button data-label="expand" id="expand"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
+        </div>
+        <div class="zoom" hidden>
+          <button data-label="in" id="zoom-in"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <button data-label="out" id="zoom-out"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+          <button data-label="reset" id="reset"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button>
+        </div>
+        <div id="hint"><svg class="icon" aria-hidden="true"><use href="#i-orbit"/></svg> <span data-text="help">Drag to orbit · Scroll to zoom</span></div>
+        <div class="status" hidden><span id="message" role="status"></span><button id="retry" data-text="retry" hidden></button></div>
+      </div>
+      <span class="sr-only" id="instructions" data-text="keyboard"></span>
+      <div id="modes" role="group" aria-label="Model viewer" data-label="viewer">
+        <button data-mode="render" data-text="render" aria-pressed="true">Render</button>
+        <button data-mode="solid" data-text="solid" aria-pressed="false">3D model</button>
+        <button data-mode="wire" data-text="wire" aria-pressed="false">Wireframe</button>
+        <button data-mode="seams" data-text="seams" aria-pressed="false">UV seams</button>
+      </div>
+    </section>
+    <div class="heading">
+      <div class="index">
+        <span id="number">01 / 07</span>
+        <span id="motion">Static</span>
+        <div class="stepper">
+          <button id="prev" data-label="previous"><svg class="icon" aria-hidden="true"><use href="#i-previous"/></svg></button>
+          <button id="next" data-label="next"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+        </div>
+      </div>
+      <h1 id="title" aria-live="polite">Air-cooled boxer six</h1>
+    </div>
+    <article>
+      <div class="prompt">
+        <div class="prompt-head"><h2 data-text="prompt">Example prompt</h2>
+          <button id="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-text="copy">Copy</span></button>
+        </div>
+        <p id="brief">Build a static air-cooled flat-six. Connect the fan, belt and pulleys to the body. Give each cylinder eight cooling fins and merge the three exhaust pipes on each side into a collector.</p>
+        <span role="status" id="copy-msg"></span>
+      </div>
+      <dl>
+        <div><dt data-text="vertices">Vertices</dt><dd id="vertices">23,260</dd></div>
+        <div><dt data-text="triangles">Triangles</dt><dd id="triangles">46,668</dd></div>
+        <div><dt data-text="size">Dimensions</dt><dd id="size">814 × 592 × 659 mm</dd></div>
+      </dl>
+      <div class="sources">
+        <a id="recipe" href="https://github.com/Zoro1202/Prop-Maker/blob/main/prop-maker/assets/boxer_six.py"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span data-text="source">View recipe</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+        <a id="photo" href="BoxerSix.jpg"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span data-text="photo">Open full render</span></a>
+      </div>
+      <p class="caption" data-text="meshNote">3D views use base colors without baked textures.</p>
+      <p class="caption" data-text="note">These renders come from reviewed recipes. Smaller AI models may miss proportions, edge flow or moving parts.</p>
+    </article>
+    <div id="collection" role="group" data-label="collection" aria-label="Models"></div>
+  </div>
+  <footer>
+    <a href="https://github.com/Zoro1202/Prop-Maker">Prop-Maker <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+    <div><a id="guide" href="https://github.com/Zoro1202/Prop-Maker#install" data-text="helpLink">Installation</a>
+      <a href="https://github.com/Zoro1202/Prop-Maker/blob/main/LICENSE" data-text="license">MIT license</a>
+    </div>
+  </footer>
+</main>
+</body>
+</html>

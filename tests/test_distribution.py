@@ -18,6 +18,15 @@ def install(project, *targets):
 
 
 class DistributionTests(unittest.TestCase):
+    def test_default_agent_instructions_are_in_english(self):
+        instructions = [SKILL/"SKILL.md", SKILL/"agents/openai.yaml",
+                        *sorted((SKILL/"references").glob("*.md"))]
+        for path in instructions:
+            text = path.read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r"[가-힣ぁ-んァ-ン一-鿿]", text), path.name)
+        with ZipFile(ARCHIVE) as archive:
+            self.assertIn("prop-maker/assets/catalog_ko.json", archive.namelist())
+
     def test_license_travels_with_the_skill(self):
         notice = (ROOT/"LICENSE").read_bytes()
         self.assertTrue(notice.startswith(b"MIT License\n"))
@@ -68,13 +77,21 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(entry.read_text(encoding="utf-8"), "My copy")
 
     def test_readme_navigation_and_commands(self):
+        gallery = "https://zoro1202.github.io/Prop-Maker/"
+
         def read(path):
             content = path.read_text(encoding="utf-8")
             links = re.findall(r"\]\(([^)]+)\)", content)
+            locale = path.name.split(".")[1] if path.name != "README.md" else "en"
+            localized = gallery if locale == "en" else gallery + "?lang=" + locale
+            self.assertEqual(links.count(localized), 2, path.name)
+            self.assertIn("docs/demo.gif", links)
+            self.assertIn("https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip", links)
             for target in links:
                 if "://" not in target:
                     self.assertTrue((ROOT/target).is_file(), target)
-            return links, re.findall(r"```sh\n(.*?)```", content, re.S)
+            shared = [gallery if link == localized else link for link in links]
+            return shared, re.findall(r"```sh\n(.*?)```", content, re.S)
 
         baseline = read(ROOT/"README.md")
         for path in ROOT.glob("README.*.md"):

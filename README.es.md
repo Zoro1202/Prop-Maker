@@ -1,12 +1,21 @@
-# Prop-Maker
+# Prop-Maker · Creación de recursos 3D con agentes de IA
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
-Crea objetos editables para videojuegos a partir de medidas, con bucles de aristas continuos, texturas PBR compartidas y pivotes listos para animar. Prop-Maker sigue el [estándar Agent Skills](https://agentskills.io/specification). También puedes ejecutar el ejemplo directamente desde una terminal.
+[![Demostración de 20 segundos con renders y mallas originales del motor bóxer, el carrete y el carro](docs/demo.gif)](https://zoro1202.github.io/Prop-Maker/?lang=es)
 
-**[Descargar el ZIP de la habilidad](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [Código fuente completo](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [Instrucciones de la habilidad](prop-maker/SKILL.md)
+**[Abrir la galería 3D](https://zoro1202.github.io/Prop-Maker/?lang=es)** · **[Descargar el ZIP de la habilidad](https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip)** · [Código fuente completo](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [Instrucciones de la habilidad](prop-maker/SKILL.md)
 
-![Motor bóxer de seis cilindros refrigerado por aire con seis trompetas de admisión, un ventilador con correa y dos colectores de escape](docs/BoxerSix.jpg)
+Prop-Maker es una [habilidad para agentes](https://agentskills.io/specification) que permite crear objetos editables para videojuegos en Blender. Funciona con Claude Code, Codex y otros agentes compatibles. También puedes ejecutar las recetas de Python desde una terminal.
+
+## Ejemplos de instrucciones y resultados
+
+**La calidad depende del modelo de IA.** Los modelos más pequeños o con dificultades para seguir instrucciones complejas pueden alterar las proporciones, interrumpir los bucles de aristas o separar las piezas equivocadas. Las imágenes muestran el resultado de revisar y ajustar las recetas. Una sola petición puede producir un resultado distinto. En objetos complejos, revisa las formas básicas y la vista alámbrica antes de añadir detalles.
+
+| Instrucción de ejemplo | Render de Blender |
+|---|---|
+| Crea un motor bóxer estático de seis cilindros refrigerado por aire. Une el ventilador, la correa y las poleas al cuerpo. Añade ocho aletas de refrigeración a cada cilindro y agrupa los tres tubos de escape de cada lado en un colector. | ![Motor bóxer de seis cilindros refrigerado por aire con seis trompetas de admisión, un ventilador con correa y dos colectores de escape](docs/BoxerSix.jpg) |
+| Crea un carro de imprenta con una sola malla continua para el cuerpo y cuatro ruedas. Asigna un pivote a cada rueda, iguala la longitud de los dos mangos y comprueba que las cuatro ruedas toquen el suelo. | ![Carro con cuatro ruedas que giran por separado](docs/TypeCart.png) |
 
 [**BoxerSix**](prop-maker/assets/boxer_six.py) · Una malla continua · 23 260 vértices de origen · 46 668 triángulos · Un atlas PBR 4K
 
@@ -23,7 +32,7 @@ Busca tu agente en la tabla. Descomprime el **ZIP de la habilidad** en la carpet
 
 Puedes combinar varios destinos con `python install.py claude shared`. Para instalar la habilidad en un solo proyecto, añade `--project .` al comando y ejecútalo desde la raíz del proyecto con la ruta completa de `install.py`. Las carpetas de proyecto son `.claude/skills/`, `.agents/skills/`, `.github/skills/` y `.cursor/skills/`, respectivamente. El instalador conserva las copias existentes que difieran de la nueva. Si tu agente ya detecta `prop-maker` en otra ubicación, actualiza esa copia para evitar duplicados.
 
-**Claude en la web y Cowork.** Sube el [ZIP de la habilidad](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip) desde la [configuración de habilidades de Claude](https://claude.ai/customize/skills/yours). El [formato de carga](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) exige una única carpeta de habilidad en la raíz del ZIP. Para realizar una exportación completa desde una sesión remota, el entorno de esa sesión debe tener acceso a Blender.
+**Claude en la web y Cowork.** Sube el [ZIP de la habilidad](https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip) desde la [configuración de habilidades de Claude](https://claude.ai/customize/skills/yours). El [formato de carga](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) exige una única carpeta de habilidad en la raíz del ZIP. Para realizar una exportación completa desde una sesión remota, el entorno de esa sesión debe tener acceso a Blender.
 
 ## Cómo pedirle un modelo a tu agente
 
@@ -36,7 +45,7 @@ Haz que las dos asas midan lo mismo y que todas las ruedas toquen el suelo a la 
 Usa un atlas de texturas 4K compartido y muestra ambos objetos en una escena de ejemplo.
 ```
 
-Indica las dimensiones, la superficie de montaje, las piezas móviles y la distancia habitual de la cámara. El agente puede responder en tu idioma. Las etiquetas del catálogo de ejemplo están en coreano.
+Indica las dimensiones, la superficie de montaje, las piezas móviles y la distancia habitual de la cámara. El agente responde en tu idioma. El catálogo de ejemplo está en inglés de forma predeterminada. Añade `--lang ko` al comando de exportación de Blender para generarlo en coreano.
 
 ## Ejecución del ejemplo
 
@@ -72,8 +81,6 @@ Si Blender no está en `PATH`, usa la ruta completa del ejecutable. En PowerShel
 | `UV/` | Diagramas del canal UV0 de los atlas compartidos, con un color por malla |
 | `Previews/` | Renders de cada modelo y de las escenas |
 | `Manifest.json` | Dimensiones, pivotes, número de superficies cerradas, recuentos de vértices del original y del GLB, costuras, islas UV y posiciones |
-
-![Carro para tipos móviles con un cuerpo de una sola pieza y cuatro ruedas que comparten una malla](docs/TypeCart.png)
 
 Cada rueda tiene su propio pivote. Las cuatro comparten una única malla con un perfil continuo que va desde el buje hasta el neumático, pasando por la llanta.
 

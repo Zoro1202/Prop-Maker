@@ -1,12 +1,21 @@
-# Prop-Maker
+# Prop-Maker · 3D Asset Creation for AI Agents
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
-Build editable game props from measurements, with continuous edge loops, shared PBR textures and working pivots. Prop-Maker follows the [Agent Skills standard](https://agentskills.io/specification). You can also run the example directly from a terminal.
+[![20-second demo of the boxer engine, cable reel and cart, from studio renders to editable meshes](docs/demo.gif)](https://zoro1202.github.io/Prop-Maker/)
 
-**[Download the skill ZIP](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [Full source](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [Skill instructions](prop-maker/SKILL.md)
+**[Open the 3D gallery](https://zoro1202.github.io/Prop-Maker/)** · **[Download the skill ZIP](https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip)** · [Full source](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [Skill instructions](prop-maker/SKILL.md)
 
-![Air-cooled boxer six with six intake trumpets, a belt-driven fan and two exhaust collectors](docs/BoxerSix.jpg)
+Prop-Maker is a portable [Agent Skill](https://agentskills.io/specification) for building editable game props in Blender. It works with Claude Code, Codex and other compatible agents. You can also run the included Python recipes from a terminal.
+
+## Example prompts and results
+
+**Model quality varies.** Smaller or less capable AI models may miss proportions, break edge loops or separate the wrong parts. The images show reviewed, refined recipes. A single prompt may produce a different result. For a complex prop, check the blockout and wireframe before adding detail.
+
+| Example prompt | Blender render |
+|---|---|
+| Build a static air-cooled flat-six. Connect the fan, belt and pulleys to the body. Give each cylinder eight cooling fins and merge the three exhaust pipes on each side into a collector. | ![Air-cooled boxer six with six intake trumpets, a belt-driven fan and two exhaust collectors](docs/BoxerSix.jpg) |
+| Build a print shop cart with one connected body and four wheels. Give each wheel its own pivot, match the handle lengths and keep all four tires on the ground. | ![Cart with four independent wheels](docs/TypeCart.png) |
 
 [**BoxerSix**](prop-maker/assets/boxer_six.py) · One connected mesh · 23,260 source vertices · 46,668 triangles · One 4K PBR atlas
 
@@ -23,7 +32,7 @@ Choose the row for your agent. Extract the **skill ZIP** into the listed folder 
 
 You can combine targets with `python install.py claude shared`. To install for one project, append `--project .` from its root and use the full path to `install.py`. The project folders are `.claude/skills/`, `.agents/skills/`, `.github/skills/` and `.cursor/skills/` respectively. The installer preserves existing copies that differ. If your agent already finds `prop-maker` in another location, update that copy to avoid duplicates.
 
-**Claude on the web and Cowork.** Upload the [skill ZIP](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip) in [Claude’s skills settings](https://claude.ai/customize/skills/yours). The [upload format](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) requires a single skill folder. A remote session needs its own access to Blender to run a full export.
+**Claude on the web and Cowork.** Upload the [skill ZIP](https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip) in [Claude’s skills settings](https://claude.ai/customize/skills/yours). The [upload format](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) requires a single skill folder. A remote session needs its own access to Blender to run a full export.
 
 ## Ask your agent
 
@@ -36,7 +45,7 @@ Match the handle lengths and wheel contact heights.
 Share a 4K texture atlas and show the props in a sample layout.
 ```
 
-Include dimensions, mounting surface, moving parts and typical camera distance. The agent can tailor its response to your language. The included sample catalog uses Korean labels.
+Include dimensions, mounting surface, moving parts and typical camera distance. The agent replies in your language. The sample catalog defaults to English. Add `--lang ko` to the Blender export command for Korean.
 
 ## Run the example
 
@@ -72,8 +81,6 @@ If Blender is outside `PATH`, use its full executable path. In PowerShell, prefi
 | `UV/` | Color-coded UV0 diagrams for the shared atlases |
 | `Previews/` | Renders of individual models and layouts |
 | `Manifest.json` | Dimensions, pivots, shell counts, source and GLB vertices, seams, UV islands and placements |
-
-![Type cart with one connected body and four wheels sharing one mesh](docs/TypeCart.png)
 
 Each wheel has its own pivot. All four share a single mesh with a continuous profile from the hub through the rim to the tire.
 

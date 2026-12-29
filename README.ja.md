@@ -1,12 +1,21 @@
-# Prop-Maker
+# Prop-Maker · AI エージェント向けの 3D アセット制作
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
-Prop-Maker は、実寸に合わせて編集可能なゲーム用プロップを制作するスキルです。形状に沿ってエッジループをつなぎ、複数のモデルで PBR テクスチャを共有し、可動部の回転軸にピボットを設定します。[Agent Skills 標準仕様](https://agentskills.io/specification)に準拠しており、ターミナルからサンプルを直接実行することもできます。
+[![空冷エンジン、ケーブルリール、台車のレンダリングと元のメッシュを紹介する 20 秒のデモ](docs/demo.gif)](https://zoro1202.github.io/Prop-Maker/?lang=ja)
 
-**[スキルの ZIP をダウンロード](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [ソースコード一式](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [スキルの指示書](prop-maker/SKILL.md)
+**[3D ギャラリーを開く](https://zoro1202.github.io/Prop-Maker/?lang=ja)** · **[スキルの ZIP をダウンロード](https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip)** · [ソースコード一式](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [スキルの指示書](prop-maker/SKILL.md)
 
-![6 本の吸気ファンネル、ベルト駆動の冷却ファン、左右の集合管を備えた空冷水平対向 6 気筒エンジン](docs/BoxerSix.jpg)
+Prop-Maker は Blender で編集可能なゲーム用プロップを制作する [Agent Skill](https://agentskills.io/specification) です。Claude Code や Codex など、Agent Skills に対応するツールで使えます。付属の Python レシピはターミナルからも直接実行できます。
+
+## プロンプト例と制作結果
+
+**仕上がりは使用する AI モデルによって異なります。** 特に小型のモデルや複雑な指示が苦手なモデルでは、比率が崩れたり、エッジの流れや可動部の分け方に問題が生じたりすることがあります。下の画像は制作コードを確認し、調整した結果です。同じプロンプトを一度入力しても、結果が異なる場合があります。複雑なプロップでは、細部を作り込む前に大まかな形状とワイヤーフレームを確認してください。
+
+| プロンプト例 | Blender でのレンダリング |
+|---|---|
+| 空冷水平対向 6 気筒エンジンを静的なプロップとして作ってください。冷却ファン、ベルト、プーリーを本体につなぎ、各シリンダーに冷却フィンを 8 枚ずつ設けてください。左右それぞれ 3 本の排気管を 1 本の集合管にまとめてください。 | ![6 本の吸気ファンネル、ベルト駆動の冷却ファン、左右の集合管を備えた空冷水平対向 6 気筒エンジン](docs/BoxerSix.jpg) |
+| 印刷所で使う台車を、ひと続きの車体と 4 個の車輪で作ってください。車輪ごとに回転軸を設定し、左右のハンドルの長さをそろえ、すべての車輪が地面に接するようにしてください。 | ![4 個の車輪が独立して回転する台車](docs/TypeCart.png) |
 
 [**BoxerSix**](prop-maker/assets/boxer_six.py) · 連結したメッシュ 1 個 · 元の頂点数 23,260 · 三角形数 46,668 · 4K PBR アトラス 1 セット
 
@@ -23,7 +32,7 @@ Prop-Maker は、実寸に合わせて編集可能なゲーム用プロップを
 
 `python install.py claude shared` のように複数のインストール先を指定できます。特定のプロジェクトだけで使う場合は、コマンドの末尾に `--project .` を付け、そのプロジェクトのルートで実行します。このとき、`install.py` はフルパスで指定してください。プロジェクト内の保存先は表の上から順に `.claude/skills/`、`.agents/skills/`、`.github/skills/`、`.cursor/skills/` です。インストール先に内容の異なるスキルがある場合、インストーラーは上書きしません。すでに別の場所の `prop-maker` が認識されている場合は、重複を避けるため、そちらを更新してください。
 
-**ブラウザー版 Claude と Cowork** では、[スキルの ZIP](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip) を [Claude のスキル設定](https://claude.ai/customize/skills/yours)からアップロードします。[アップロード形式](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)に合わせて、ZIP の最上位にはスキルフォルダーを 1 つだけ入れます。リモートセッションで一式を書き出すには、そのセッションから Blender を実行できる環境が必要です。
+**ブラウザー版 Claude と Cowork** では、[スキルの ZIP](https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip) を [Claude のスキル設定](https://claude.ai/customize/skills/yours)からアップロードします。[アップロード形式](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)に合わせて、ZIP の最上位にはスキルフォルダーを 1 つだけ入れます。リモートセッションで一式を書き出すには、そのセッションから Blender を実行できる環境が必要です。
 
 ## エージェントへの依頼
 
@@ -36,7 +45,7 @@ Prop-Maker を使って、印刷工房で活字を運ぶ台車とインキ収納
 台車と収納棚で 4K のテクスチャアトラスを共有し、配置例も見せてください。
 ```
 
-寸法、取り付け面、可動部、普段のカメラとモデルの距離も伝えると、用途に合った形状に調整できます。エージェントはお使いの言語で回答できます。付属のサンプルカタログの表示言語は韓国語です。
+寸法、取り付け面、可動部、普段のカメラとモデルの距離を伝えてください。エージェントはお使いの言語で回答します。サンプルカタログの既定言語は英語です。Blender の書き出しコマンドに `--lang ko` を付けると韓国語で生成できます。
 
 ## サンプルの実行
 
@@ -72,8 +81,6 @@ Blender が `PATH` に登録されていない場合は、実行ファイルの�
 | `UV/` | 共有アトラスごとにメッシュを色分けした UV0 展開図 |
 | `Previews/` | モデル単体と配置例のレンダリング画像 |
 | `Manifest.json` | 寸法、ピボット、シェル数、元のモデルと GLB の頂点数、シーム、UV アイランド、配置情報 |
-
-![一体の車体と同じメッシュを共有する 4 つの車輪からなる活字運搬用の台車](docs/TypeCart.png)
 
 車輪にはそれぞれ独立したピボットがあります。ハブからリム、タイヤまで断面が連続した 1 つのメッシュを、4 つの車輪で共有しています。
 

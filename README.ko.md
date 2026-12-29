@@ -1,12 +1,21 @@
-# Prop-Maker
+# Prop-Maker · AI 에이전트를 위한 3D 에셋 제작
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
-Prop-Maker는 실제 치수에 맞춰 편집 가능한 게임용 3D 소품을 만듭니다. 물체의 형태를 따라 엣지 루프를 연결하고, 움직이는 부품에는 회전축을 설정하며, 여러 소품이 하나의 PBR 아틀라스를 공유합니다. [Agent Skills 표준](https://agentskills.io/specification)을 따르며 터미널에서도 예제를 직접 실행할 수 있습니다.
+[![공랭식 박서 엔진, 전선 릴, 수레의 렌더와 원본 메시를 보여 주는 20초 데모](docs/demo.gif)](https://zoro1202.github.io/Prop-Maker/?lang=ko)
 
-**[스킬 ZIP 다운로드](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [전체 소스](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [스킬 지침](prop-maker/SKILL.md)
+**[3D 갤러리 열기](https://zoro1202.github.io/Prop-Maker/?lang=ko)** · **[스킬 ZIP 다운로드](https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip)** · [전체 소스](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [스킬 지침](prop-maker/SKILL.md)
 
-![흡기 나팔 6개와 벨트 구동 냉각팬, 양쪽 배기 집합관이 보이는 공랭식 6기통 박서 엔진](docs/BoxerSix.jpg)
+Prop-Maker는 Blender에서 편집 가능한 게임 소품을 만드는 [에이전트 스킬](https://agentskills.io/specification)입니다. Claude Code, Codex 등 에이전트 스킬을 지원하는 도구에서 사용할 수 있습니다. 포함된 Python 예제는 터미널에서도 직접 실행할 수 있습니다.
+
+## 프롬프트 예시와 제작 결과
+
+**사용하는 AI 모델에 따라 결과물의 품질이 달라질 수 있습니다.** 특히 소형 모델이나 복잡한 지시를 따르는 데 약한 모델은 비율을 잘못 잡거나 엣지 흐름과 가동부 분리를 놓칠 수 있습니다. 아래 이미지는 제작 코드를 검토하고 다듬은 결과로, 한 번의 요청만으로 같은 품질이 나오지 않을 수 있습니다. 복잡한 소품은 세부 묘사에 앞서 기본 형태와 와이어프레임을 확인해 주세요.
+
+| 프롬프트 예시 | Blender 렌더 |
+|---|---|
+| 공랭식 수평대향 6기통 엔진을 정적 소품으로 만들어 주세요. 냉각팬과 벨트, 풀리를 몸체에 연결하고 실린더마다 방열 핀을 8개씩 넣어 주세요. 양쪽 배기관은 3개씩 하나의 집합관으로 모아 주세요. | ![흡기 나팔 6개와 벨트 구동 냉각팬, 양쪽 배기 집합관이 보이는 공랭식 6기통 박서 엔진](docs/BoxerSix.jpg) |
+| 인쇄소용 수레를 몸체 하나와 바퀴 네 개로 만들어 주세요. 바퀴마다 회전축을 따로 두고, 양쪽 손잡이 길이를 맞춰 주세요. 바퀴 네 개가 모두 바닥에 닿아야 합니다. | ![바퀴 네 개가 독립적으로 회전하는 수레](docs/TypeCart.png) |
 
 [**BoxerSix**](prop-maker/assets/boxer_six.py) · 연결된 메시 1개 · 원본 정점 23,260개 · 삼각형 46,668개 · 4K PBR 아틀라스 1세트
 
@@ -23,7 +32,7 @@ Prop-Maker는 실제 치수에 맞춰 편집 가능한 게임용 3D 소품을 �
 
 `python install.py claude shared`처럼 여러 위치에 한 번에 설치할 수 있습니다. 한 프로젝트에서만 쓰려면 그 프로젝트의 루트에서 명령 끝에 `--project .`을 붙이고 `install.py`의 전체 경로를 지정합니다. 프로젝트 설치 위치는 표 순서대로 `.claude/skills/`, `.agents/skills/`, `.github/skills/`, `.cursor/skills/`입니다. 설치 프로그램은 기존 파일의 내용이 다르면 덮어쓰지 않습니다. 이미 에이전트가 다른 경로의 `prop-maker`를 인식한다면 그 사본을 갱신해 중복을 피하세요.
 
-**Claude 웹과 Cowork**에서는 [스킬 ZIP](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)을 [Claude 스킬 설정](https://claude.ai/customize/skills/yours)에 업로드합니다. [업로드 규격](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)에 맞춰 ZIP 최상위에는 스킬 폴더 하나만 들어 있습니다. 원격 세션에서 완성본을 출력하려면 그 세션에서 Blender를 실행할 수 있어야 합니다.
+**Claude 웹과 Cowork**에서는 [스킬 ZIP](https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip)을 [Claude 스킬 설정](https://claude.ai/customize/skills/yours)에 업로드합니다. [업로드 규격](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)에 맞춰 ZIP 최상위에는 스킬 폴더 하나만 들어 있습니다. 원격 세션에서 완성본을 출력하려면 그 세션에서 Blender를 실행할 수 있어야 합니다.
 
 ## 에이전트에 요청하기
 
@@ -36,7 +45,7 @@ Prop-Maker로 인쇄 공방에 쓸 활자 운반 카트와 잉크 서랍장을 �
 두 소품이 4K 아틀라스를 공유하도록 하고, 공방에 배치한 예시도 보여 주세요.
 ```
 
-원하는 치수, 설치면, 움직이는 부품과 평소 카메라 거리를 알려주면 설계에 도움이 됩니다. 에이전트는 사용자의 언어로 답변하고 예제 도감은 한국어로 표시됩니다.
+치수, 설치면, 움직이는 부품, 평소 카메라와의 거리를 알려 주세요. 에이전트는 사용자의 언어로 답변합니다. 예제 도감은 기본적으로 영어로 표시되며 Blender 내보내기 명령에 `--lang ko`를 붙이면 한국어로 생성됩니다.
 
 ## 예제 실행
 
@@ -72,8 +81,6 @@ Blender가 `PATH`에 없으면 실행 파일의 전체 경로를 사용합니다
 | `UV/` | 공용 아틀라스의 UV0 전개도. 색상으로 각 메시를 구분합니다. |
 | `Previews/` | 소품과 배치별 렌더 |
 | `Manifest.json` | 치수, 피벗, 셸 수, 원본과 GLB의 정점 수, 심과 UV 섬, 배치 좌표 |
-
-![연결된 몸통 하나와 같은 메시를 공유하는 바퀴 네 개로 구성한 카트](docs/TypeCart.png)
 
 각 바퀴는 독립적인 회전축을 갖습니다. 허브와 림, 타이어를 연속된 단면으로 연결한 메시 하나를 바퀴 네 개가 공유합니다.
 

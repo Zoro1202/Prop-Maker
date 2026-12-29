@@ -1,12 +1,21 @@
-# Prop-Maker
+# Prop-Maker · 面向 AI 智能体的 3D 资产制作
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
-Prop-Maker 能根据实际尺寸制作可编辑的游戏道具，保持循环边连贯，让多个道具共用 PBR 纹理，并为活动部件设置正确的旋转轴心。它遵循 [Agent Skills 标准](https://agentskills.io/specification)，也可以直接在终端中运行示例。
+[![20 秒演示，对照查看风冷发动机、电缆卷盘和手推车的渲染图与原始网格](docs/demo.gif)](https://zoro1202.github.io/Prop-Maker/?lang=zh-CN)
 
-**[下载技能 ZIP 包](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)** · [完整源码](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [技能说明](prop-maker/SKILL.md)
+**[打开 3D 模型库](https://zoro1202.github.io/Prop-Maker/?lang=zh-CN)** · **[下载技能 ZIP 包](https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip)** · [完整源码](https://github.com/Zoro1202/Prop-Maker/archive/refs/heads/main.zip) · [技能说明](prop-maker/SKILL.md)
 
-![配有六个进气喇叭口、皮带驱动的冷却风扇和两侧排气集管的风冷水平对置六缸发动机](docs/BoxerSix.jpg)
+Prop-Maker 是一项用于在 Blender 中制作可编辑游戏道具的[智能体技能](https://agentskills.io/specification)，适用于 Claude Code、Codex 等支持 Agent Skills 的工具。你也可以直接在终端运行随附的 Python 示例。
+
+## 提示词示例与制作结果
+
+**生成质量会因所用的 AI 模型而异。** 小型模型或处理复杂指令能力较弱的模型可能把握不准比例、破坏布线，或错误地拆分活动部件。下图展示的是经过检查和调整的建模代码生成的结果。仅输入一次相同的提示词，得到的结果可能不同。制作复杂道具时，建议先检查基本形体和线框，再添加细节。
+
+| 提示词示例 | Blender 渲染图 |
+|---|---|
+| 制作一台静态的风冷水平对置六缸发动机。将冷却风扇、皮带和皮带轮与机体连成一体。每个气缸配 8 片散热片，每侧的 3 根排气管汇入同一根集气管。 | ![配有六个进气喇叭口、皮带驱动的冷却风扇和两侧排气集管的风冷水平对置六缸发动机](docs/BoxerSix.jpg) |
+| 制作一辆印刷车间用的手推车，车身为一个连通网格，另有 4 个车轮。为每个车轮单独设置旋转轴心，确保两侧把手等长、4 个车轮都能接触地面。 | ![四个车轮可独立转动的手推车](docs/TypeCart.png) |
 
 [**BoxerSix**](prop-maker/assets/boxer_six.py) · 1 个连通网格 · 23,260 个原始顶点 · 46,668 个三角形 · 1 套 4K PBR 贴图集
 
@@ -23,7 +32,7 @@ Prop-Maker 能根据实际尺寸制作可编辑的游戏道具，保持循环边
 
 用 `python install.py claude shared` 可以一次安装到多个位置。若只想为某个项目安装，请在该项目的根目录下运行命令，在命令末尾加上 `--project .`，并使用 `install.py` 的完整路径。按上表顺序，各自的项目级目录为 `.claude/skills/`、`.agents/skills/`、`.github/skills/` 和 `.cursor/skills/`。如果已有副本的内容不同，安装程序会保留原文件。若智能体已从其他位置加载 `prop-maker`，请更新那份副本，避免重复安装。
 
-**Claude 网页版和 Cowork** 用户可将[技能 ZIP 包](https://raw.githubusercontent.com/Zoro1202/Prop-Maker/main/dist/prop-maker.zip)上传至 [Claude 技能设置](https://claude.ai/customize/skills/yours)。按照[上传格式要求](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)，压缩包的顶层应只有一个技能文件夹。要在远程会话中完整导出模型，远程环境本身需要能运行 Blender。
+**Claude 网页版和 Cowork** 用户可将[技能 ZIP 包](https://github.com/Zoro1202/Prop-Maker/releases/latest/download/prop-maker.zip)上传至 [Claude 技能设置](https://claude.ai/customize/skills/yours)。按照[上传格式要求](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)，压缩包的顶层应只有一个技能文件夹。要在远程会话中完整导出模型，远程环境本身需要能运行 Blender。
 
 ## 向智能体提出请求
 
@@ -36,7 +45,7 @@ Prop-Maker 能根据实际尺寸制作可编辑的游戏道具，保持循环边
 两个道具共用一张 4K 纹理图集，并展示它们在场景中的摆放效果。
 ```
 
-请说明道具尺寸、安装面、活动部件和常用的相机距离。智能体可以用你的语言回复。随附的示例模型目录使用韩文标签。
+请说明道具尺寸、安装面、活动部件和常用的相机距离。智能体会用你的语言回复。示例模型目录默认以英语显示。在 Blender 导出命令中添加 `--lang ko` 即可生成韩语版。
 
 ## 运行示例
 
@@ -72,8 +81,6 @@ blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-m
 | `UV/` | 共用图集的 UV0 展开图，不同网格用不同颜色标识 |
 | `Previews/` | 单个模型和场景布局的渲染图 |
 | `Manifest.json` | 尺寸、轴心、壳体数量、原始模型和 GLB 的顶点数、接缝、UV 岛及摆放信息 |
-
-![活字推车的车身为一体式网格，四个车轮共用同一份网格数据](docs/TypeCart.png)
 
 每个车轮都有独立的旋转轴心。四个车轮共用同一份网格数据，从轮毂经轮辋到轮胎，整个截面连续相接。
 
