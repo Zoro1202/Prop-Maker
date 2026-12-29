@@ -58,6 +58,19 @@ def _prepare(root, manifest):
                       "vertices", "triangles", "parts"):
             model[field] = row[field]
         model["pivots"] = row.get("pivots", {})
+        if row.get("topology"):
+            topology = {}
+            for part in row["parts"]:
+                stats = row["topology"].get(part)
+                if not stats:
+                    continue
+                topology[part] = {k: stats[k] for k in ("shells", "patches", "triangles", "vertices")}
+                if stats.get("sharedWith") in row["parts"]:
+                    topology[part]["sharedWith"] = stats["sharedWith"]
+            if topology:
+                model["topology"] = topology
+        if row.get("normalDetails"):
+            model["normalDetails"] = [k for k in row["normalDetails"] if isinstance(k, str)]
         model["fbx"] = link(f"Models/{model['id']}.fbx")
         models.append(model)
     ids = {a["id"] for a in models}

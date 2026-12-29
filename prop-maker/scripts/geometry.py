@@ -4,6 +4,8 @@ from itertools import product
 from math import cos, sin, radians, sqrt, pi, isfinite
 import re
 
+from relief import detail_plan
+
 _RESERVED = {'CON','AUX','PRN','NUL',*(prefix+str(n) for prefix in ('COM','LPT') for n in range(1,10))}
 
 def identifier(value, slug=False):
@@ -80,6 +82,10 @@ def projected(poly):
 
 def orient(verts,faces):
     """Give each closed shell a consistent, outward winding in numeric XYZ."""
+    return _winding(verts,faces)[0]
+
+
+def _winding(verts,faces):
     paired={}
     closed=set()
     neighbours=[[] for _ in faces]
@@ -101,8 +107,10 @@ def orient(verts,faces):
     if paired:
         raise ValueError(f'Shell has {len(paired)} open edges')
     reverse={}
+    shells=0
     for i in range(len(faces)):
         if i in reverse:continue
+        shells+=1
         island=[i]
         reverse[i]=False
         vol=0
@@ -123,7 +131,7 @@ def orient(verts,faces):
             raise ValueError('Zero volume')
         if vol<0:
             for j in island:reverse[j]=not reverse[j]
-    return reverse
+    return reverse,shells
 
 
 class Part:
@@ -136,11 +144,21 @@ class Part:
         self.mats=[]
         self.uv=[]
         self.smooth=[]
-        self.components=0
+        # Like the vertex buffer, this list is shared by rigid instances.
+        # Each solid records its edge-connected shell count. A patch records zero.
+        self._blocks=[]
+
+    @property
+    def components(self):
+        return sum(self._blocks)
+
+    @property
+    def patches(self):
+        return self._blocks.count(0)
 
     def _append(self,verts,faces,mats,uv=None,smooth=False,solid=True):
         if len(faces)!=len(mats):raise ValueError((self.name,len(faces),len(mats)))
-        rev=orient(verts,faces) if solid else {}
+        rev,shells=_winding(verts,faces) if solid else ({},0)
         base=len(self.verts)
         self.verts.extend(verts)
         for i,f in enumerate(faces):
@@ -152,25 +170,32 @@ class Part:
             self.mats.append(mats[i])
             self.uv.append(tex)
             self.smooth.append(smooth if isinstance(smooth,bool) else smooth[i])
-        if solid:self.components+=1
+        self._blocks.append(shells)
 
     def mesh(self,verts,faces,mat):
         faces=[tuple(f) for f in faces]
         colors=[mat]*len(faces) if isinstance(mat,str) else list(mat)
         self._append([tuple(p) for p in verts],faces,colors)
 
-    def box(self,p,size,mat,b=0,rot=ZERO):
+    def box(self,p,size,mat,b=0,rot=ZERO,*,face_mats=None):
         if min(size)<=0 or b<0 or b*2>=min(size):
             raise ValueError(f'{self.name} invalid box {p} {size} cut={b}')
+        if face_mats is None:
+            face_mats={}
+        if not isinstance(face_mats,dict) or set(face_mats)-{"+X","-X","+Y","-Y","+Z","-Z"}:
+            raise ValueError("Use signed local box axes, such as -Z, for face_mats")
         # A single chamfer loop crosses each of the twelve edges, no overlapping inner boxes.
         verts=[]
         faces=[]
         ids={}
+        local=[]
+        overrides={}
         half=mul(size,.5)
         for signs in product((-1,1),repeat=3):
             for k in (range(3) if b else [0]):
                 q=tuple(signs[i]*(half[i]-(b if i!=k else 0)) for i in range(3))
                 ids[signs,k]=len(verts)
+                local.append(q)
                 verts.append(add(p,rotate(q,rot) if rot!=ZERO else q))
             if b:faces.append(tuple(ids[signs,i] for i in range(3)))
         loop=((-1,-1),(1,-1),(1,1),(-1,1))
@@ -182,6 +207,13 @@ class Part:
                     signs=[0,0,0]
                     signs[i],signs[j],signs[k]=s,a,c
                     f.append(ids[tuple(signs),i if b else 0])
+                side=("+" if s>0 else "-")+"XYZ"[i]
+                if side in face_mats:
+                    # Establish the outward local normal before projecting. Turning
+                    # the object must never mirror or rotate its printed details.
+                    if s<0:
+                        f.reverse()
+                    overrides[len(faces)]=face_mats[side]
                 faces.append(tuple(f))
             if b:
                 for a,c in loop:
@@ -191,7 +223,13 @@ class Part:
                     signs[i]=1
                     hi=tuple(signs)
                     faces.append((ids[lo,j],ids[hi,j],ids[hi,k],ids[lo,k]))
-        self.mesh(verts,faces,mat)
+        if not overrides:
+            self.mesh(verts,faces,mat)
+            return
+        colors=[overrides.get(i,mat) for i in range(len(faces))]
+        uv=[projected([(local if i in overrides else verts)[v] for v in f])
+            for i,f in enumerate(faces)]
+        self._append(verts,faces,colors,uv)
 
     def beam(self,a,b,w,d,mat,cut=0):
         u,v=frame(unit(sub(b,a)))
@@ -203,12 +241,18 @@ class Part:
         rings=[[corner(p,u,v,s,h) for s,h in outline] for p in (a,b)]
         self.loft(rings,mat,continuous=False)
 
-    def loft(self,rings,mat,continuous=False,smooth=False,loop=False):
+    def loft(self,rings,mat,continuous=False,smooth=False,loop=False,*,join_uv=False,caps=(None,None)):
         """A station-to-station surface, capped or closed back on itself."""
         count=len(rings)
         n=len(rings[0]) if rings else 0
         if count < (3 if loop else 2) or n<3 or not all(len(r)==n for r in rings):
             raise ValueError('Need matching, nonempty cross-sections')
+        if len(caps)!=2 or (loop and any(caps)):
+            raise ValueError('Supply two cap materials only on a non-looping loft')
+        if not isinstance(mat,str) and len(mat)!=count:
+            raise ValueError('Supply one material or one entry per station')
+        if join_uv and (not continuous or (not isinstance(mat,str) and not all(isinstance(m,str) for m in mat))):
+            raise ValueError('join_uv needs continuous UVs with a single material per station')
         verts=[v for row in rings for v in row]
         faces=[]; keys=[]; soft=[]; uv=[]
         rows=count if loop else count-1
@@ -222,22 +266,34 @@ class Part:
         def key(j,i):
             s=mat if isinstance(mat,str) else mat[j]
             return s if isinstance(s,str) else s[i]
+        # A UV run shares the V value on both sides of an internal edge loop.
+        # At a new tile, restart at zero. Keep the old per-band mapping by default.
+        run_end=0
         for j in range(rows):
             low=j*n
             high=((j+1)%count)*n
             v0,v1=lengths[j]/lengths[-1],lengths[j+1]/lengths[-1]
-            if isinstance(mat,(list,tuple)) and len(mat)>1 and isinstance(mat[j+1 if j+1<count else 0],str):
+            if join_uv and not isinstance(mat,str):
+                if j==run_end:
+                    start=lengths[j]
+                    run_end=j+1
+                    while run_end<rows and mat[(run_end+1)%count]==mat[(j+1)%count]:
+                        run_end+=1
+                    distance=lengths[run_end]-start
+                    if distance<=1.e-8:raise ValueError('Collapsed UV run')
+                v0,v1=(lengths[j]-start)/distance,(lengths[j+1]-start)/distance
+            elif isinstance(mat,(list,tuple)) and isinstance(mat[(j+1)%count],str):
                 v0,v1=0.,1.
             for i in range(n):
                 k=(i+1)%n
                 st=[(i/n,v0),((i+1)/n,v0),((i+1)/n,v1),(i/n,v1)] if continuous else None
                 push((low+i,low+k,high+k,high+i),key((j+1)%count,i),smooth,st)
         if not loop:
-            push(tuple(range(n-1,-1,-1)),key(0,0),False)
-            push(tuple(range((count-1)*n,count*n)),key(count-1,0),False)
+            push(tuple(range(n-1,-1,-1)),caps[0] or key(0,0),False)
+            push(tuple(range((count-1)*n,count*n)),caps[1] or key(count-1,0),False)
         self._append(verts,faces,keys,uv,soft)
 
-    def lathe(self,base,axis,profile,n=16):
+    def lathe(self,base,axis,profile,n=16,*,join_uv=False,caps=(None,None)):
         axis=unit(axis)
         u,v=frame(axis)
         rings=[]
@@ -245,7 +301,7 @@ class Part:
             if r<=0:raise ValueError(f'{self.name} radius {r}')
             p=add(base,mul(axis,h))
             rings.append([corner(p,u,v,r*cos(i*TAU/n),r*sin(i*TAU/n)) for i in range(n)])
-        self.loft(rings,[s[2] for s in profile],True,n>=10)
+        self.loft(rings,[s[2] for s in profile],True,n>=10,join_uv=join_uv,caps=caps)
 
     def rod(self,a,b,r,mat,n=12,r2=None):
         axis=sub(b,a)
@@ -262,20 +318,31 @@ class Part:
             rings.append([corner(p,q,axis,r+t*cos(j*TAU/k),t*sin(j*TAU/k)) for j in range(k)])
         self.loft(rings,mat,True,True,True)
 
-    def pipe(self,points,r,mat,n=8):
-        if r<=0 or n<3 or len(points)<2:
-            raise ValueError('Pipe requires two stations, a positive radius and 3+ sides')
+    def pipe(self,points,r,mat,n=8,*,up=None,join_uv=False):
+        """Sweep one closed tube. Radii and materials may be given per station."""
+        radii=list(r) if isinstance(r,(tuple,list)) else [r]*len(points)
+        if (n<3 or len(points)<2 or len(radii)!=len(points) or
+                any(not isfinite(x) or x<=0 for x in radii)):
+            raise ValueError('Pipe requires 2+ stations, a positive radius per station and 3+ sides')
+        if not isinstance(mat,str) and len(mat)!=len(points):
+            raise ValueError('Supply one material or one per pipe station')
+        if up is not None:
+            up=unit(point(up))
         tangents=[unit(sub(b,a)) for a,b in zip(points,points[1:])]
         rings=[]
         u,v=frame(tangents[0])
         for i,p in enumerate(points):
             a=tangents[max(0,i-1)]; b=tangents[min(i,len(tangents)-1)]
             tangent=unit(add(a,b))
-            new_u=sub(u,mul(tangent,dot(tangent,u)))
-            u=unit(new_u) if length(new_u)>1.e-5 else frame(tangent)[0]
+            if up is None:
+                new_u=sub(u,mul(tangent,dot(tangent,u)))
+                u=unit(new_u) if length(new_u)>1.e-5 else frame(tangent)[0]
+            else:
+                u=unit(cross(up,tangent))
             v=cross(tangent,u)
-            rings.append([corner(p,u,v,r*cos(j*TAU/n),r*sin(j*TAU/n)) for j in range(n)])
-        self.loft(rings,mat,True,True)
+            radius=radii[i]
+            rings.append([corner(p,u,v,radius*cos(j*TAU/n),radius*sin(j*TAU/n)) for j in range(n)])
+        self.loft(rings,mat,True,True,join_uv=join_uv)
 
 
     def patch(self, center, right, up, mat):
@@ -315,9 +382,17 @@ class Prop(Part):
         return obj
 
     def info(self):
+        topology={}
+        sources={}
         for obj in self.parts:
             if not obj.faces or not obj.components:
                 raise ValueError(f'{self.key}/{obj.name} has no closed solid')
+            counts=dict(shells=obj.components,patches=obj.patches,vertices=len(obj.verts),
+                        triangles=sum(len(f)-2 for f in obj.faces))
+            source=sources.setdefault(id(obj.verts),obj.name)
+            if source!=obj.name:
+                counts["sharedWith"]=source
+            topology[obj.name]=counts
         lo,hi=bounds(add(point(p),part.pivot) for part in self.parts for p in part.verts)
         ref={'ground':lo[1],'wall':hi[2],'ceiling':hi[1]}.get(self.mount)
         if ref is None or abs(ref)>.0001 or (self.mount=='wall' and abs(lo[1])>.0001):
@@ -327,8 +402,9 @@ class Prop(Part):
                     mount=self.mount,min=xyz(lo),max=xyz(hi),size=xyz(sub(hi,lo)),
                     view=list(self.view),parts=[p.name for p in self.parts],
                     pivots={p.name:xyz(p.pivot) for p in self.parts},
-                    triangles=sum(len(f)-2 for p in self.parts for f in p.faces),
-                    vertices=sum(len(p.verts) for p in self.parts),
+                    topology=topology,
+                    triangles=sum(p["triangles"] for p in topology.values()),
+                    vertices=sum(p["vertices"] for p in topology.values()),
                     surfaces=sorted({m for p in self.parts for m in p.mats}))
 
 
@@ -374,12 +450,20 @@ class Kit:
 
     def manifest(self,size):
         if not self.props:raise ValueError('No props in the recipe')
+        detailed={}
+        for family,palette in self.palettes.items():
+            detailed[family]=set()
+            for name,spec in palette.items():
+                plan=detail_plan(name,spec)
+                if plan and float(spec.get("relief",1))>0 and any(d["height"] for d in plan[1]):
+                    detailed[family].add(name)
         rows=[p.info() for p in self.props.values()]
         for entry in rows:
             family=entry['family']
             if family not in self.palettes:raise ValueError(f'Missing palette {family}')
             missing=set(entry['surfaces'])-self.palettes[family].keys()
             if missing:raise ValueError(f'{entry["id"]} missing swatches {missing}')
+            entry['normalDetails']=sorted(detailed[family].intersection(entry['surfaces']))
         for layout in self.clusters:
             for spec in layout['items']:
                 if spec['id'] not in self.props:raise ValueError(f'Unknown placement {spec["id"]}')

@@ -101,6 +101,10 @@ summary{font-weight:600;cursor:pointer;color:var(--blue);padding:6px 0;font-size
 .linked small{white-space:nowrap;font:12px var(--mono);color:var(--fade)}
 .coords{overflow-x:auto;padding-bottom:5px}
 .coords td,.coords th{white-space:nowrap}
+.topology td:first-child{white-space:normal}
+.topology small{display:block;color:var(--fade);font:11px/1.5 system-ui,sans-serif}
+.relief{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:10px;font-size:12px;color:var(--fade)}
+.relief code{background:var(--page);padding:2px 5px;border-radius:4px;font:12px var(--mono);color:var(--ink)}
 #library{width:min(510px,93vw);overflow:auto}
 #library .head{position:sticky;top:0;background:white}
 #bundle{padding-top:0}
@@ -358,6 +362,32 @@ function positions(a){
     [i.id,...i.p.map(num),num(i.yaw)+"°",num(i.scale)+"×"])));
   box.append(scroll);root.append(box);
 }
+function meshInfo(a){
+  const parts=a.parts.filter(p=>a.topology && Object.hasOwn(a.topology,p));
+  if(parts.length){
+    heading(root,"부품별 메시 구조");
+    const scroll=node("div",null,"coords topology");
+    scroll.tabIndex=0;
+    const grid=table(["부품","닫힌 셸","열린 패치","삼각형","정점"],parts.map(p=>{
+      const t=a.topology[p];
+      return [p,num(t.shells),num(t.patches),num(t.triangles),num(t.vertices)];
+    }));
+    parts.forEach((p,i)=>{
+      const source=a.topology[p].sharedWith;
+      if(source) grid.rows[i+1].cells[0].append(node("small",source+" 메시 공유"));
+    });
+    scroll.append(grid);root.append(scroll);
+    if(parts.some(p=>a.topology[p].shells>1)){
+      root.append(node("p","연속된 표면이 여러 셸로 나뉘면 연결부의 틈과 겹친 면을 확인하세요.","note"));
+    }
+  }
+  if(a.normalDetails?.length){
+    const tiles=node("div",null,"relief");
+    tiles.append(node("span","노멀 맵으로 요철을 표현한 타일"));
+    for(const tile of a.normalDetails) tiles.append(node("code",tile));
+    root.append(tiles);
+  }
+}
 function showItem(a,items,y=0){
   selected=a;sequence=items;
   $("place").textContent=(items.indexOf(a)+1)+" / "+items.length;
@@ -389,11 +419,12 @@ function showItem(a,items,y=0){
     scroll.tabIndex=0;
     scroll.append(table(["부품","X","Y","Z"],a.parts.map(p=>[p,...a.pivots[p].map(num)])));
     box.append(scroll);root.append(box);
-  }else if(a.parts.length){
+  }else if(a.parts.length && !a.topology){
     const box=node("details"),list=node("ul",null,"parts");
     for(const part of a.parts) list.append(node("li",part));
     box.append(node("summary","부품 목록"),list);root.append(box);
   }
+  if(!a.items) meshInfo(a);
   const paths=[a.image,a.fbx,...(a.items?data.shared:data.main)];
   if(paths.some(Boolean)){heading(root,"파일");files(root,paths);}
   if(!a.items){

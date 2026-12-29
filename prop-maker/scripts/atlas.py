@@ -14,6 +14,8 @@ import zlib
 
 import numpy as np
 
+import relief as detail_relief
+
 
 # Defaults: metallic, perceptual roughness, wear strength.
 _DEFAULTS = {
@@ -80,6 +82,7 @@ def _settings(name, entry):
         if not 0 <= value <= (2 if key == "relief" else 1):
             raise ValueError(f"{name}: invalid {key}={value}")
         cfg[key] = value
+    cfg["details"] = detail_relief.detail_plan(name, entry)
     source = entry.get("swatch")
     if source is not None:
         if not isinstance(source, dict):
@@ -133,7 +136,27 @@ def _swatch(cfg, w, h):
             del src, dst, raw, data
         finally:
             bpy.data.images.remove(image)
+    if cfg["details"]:
+        _overlay_swatch(tile, cfg)
     return tile
+
+
+def _overlay_swatch(tile, cfg):
+    """Add surface gradients to an existing OpenGL normal without re-encoding untouched pixels."""
+    h, w = tile.shape[:2]
+    for first in range(0, h, _BAND):
+        band = tile[first:first+_BAND]
+        sx, sy = np.zeros((2, len(band), w), np.float32)
+        detail_relief.apply(cfg["details"], band, first, w, h, cfg["relief"], sx, sy)
+        changed = (sx != 0) | (sy != 0)
+        if not changed.any():
+            continue
+        normals = band[:,:,3:6]
+        v = normals[changed].astype(np.float32) / 127.5 - 1
+        v[:,0] += v[:,2]*sx[changed]
+        v[:,1] += v[:,2]*sy[changed]
+        v /= np.maximum(1e-6, np.linalg.norm(v,axis=1,keepdims=True))
+        normals[changed] = _byte(.5 + .5*v)
 
 
 def _normalize_resized(src):
@@ -280,10 +303,6 @@ class _Surface:
         gain = .5*c["relief"]
         x = gain*(relief[1:-1,:-2]-relief[1:-1,2:])
         y = gain*(relief[2:,1:-1]-relief[:-2,1:-1])
-        z = 1/np.sqrt(1+x*x+y*y)
-        out[:,:,3] = _byte(.5+.5*x*z)
-        out[:,:,4] = _byte(.5+.5*y*z)
-        out[:,:,5] = _byte(.5+.5*z)
         cavity = _unit(-.45*mid[inner]-.5*dot[inner])
         out[:,:,6] = _byte(1-.043*cavity-.087*wear[inner])
         out[:,:,7] = _byte(c["rough"] + change[inner] + .115*wear[inner])
@@ -292,6 +311,12 @@ class _Surface:
         else:
             out[:,:,8] = round(255*c["metal"])
         out[:,:,9] = _byte(wear[inner])
+        if c["details"]:
+            detail_relief.apply(c["details"], out, first, self.w, self.h, c["relief"], x, y)
+        z = 1/np.sqrt(1+x*x+y*y)
+        out[:,:,3] = _byte(.5+.5*x*z)
+        out[:,:,4] = _byte(.5+.5*y*z)
+        out[:,:,5] = _byte(.5+.5*z)
         return out
 
 

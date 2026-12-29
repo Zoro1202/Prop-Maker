@@ -307,7 +307,12 @@ def build(args):
     print("RECIPE", kit.slug, len(kit.props), "assets", len(kit.clusters), "layouts", flush=True)
     if args.validate_only:
         for row in manifest["assets"]:
-            print(row["id"], row["size"], row["triangles"], "triangles", ", ".join(row["parts"]))
+            tiles = ", ".join(row["normalDetails"]) or "-"
+            print(row["id"], row["size"], row["triangles"], "triangles | detail tiles", tiles)
+            for name, info in row["topology"].items():
+                source = " / shares " + info["sharedWith"] if "sharedWith" in info else ""
+                print(f'  {name}: {info["shells"]} shells, {info["patches"]} patches, '
+                      f'{info["triangles"]} triangles{source}')
         return
     if not bpy.app.background:
         raise RuntimeError("Run from a separate Blender --background process")

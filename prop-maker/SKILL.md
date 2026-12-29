@@ -1,6 +1,6 @@
 ---
 name: prop-maker
-description: Build game-ready 3D props and modular environment sets in Blender. Use for game prop modeling, deliberate mesh flow, rigid moving parts, shared PBR atlases, weathering, FBX or GLB export, placement previews, and Unity URP prefabs. 게임 프랍, 하드서피스 모델링, 배경 소품 세트, 아틀라스, 노멀 맵, 웨더링, 배치 프리팹 제작에 사용합니다.
+description: Build and optimize 3D props and modular sets in Blender. Use for continuous hard-surface topology, rigid parts, replacing small geometry with normal detail, shared PBR atlases, weathering, FBX or GLB export, and Unity URP prefabs. 게임 프랍 제작, 하드서피스 메시 흐름 정리, 정점 최적화, 아틀라스, 노멀 맵, 웨더링, 배치 프리팹에 사용합니다.
 ---
 
 # Prop-Maker
@@ -11,7 +11,10 @@ description: Build game-ready 3D props and modular environment sets in Blender. 
 
 - 기존 모델이나 프로젝트가 있으면 단위, 기준축, 카메라 거리, 재질 파이프라인과 출력 관례를 먼저 확인합니다. 사용자가 지정한 도구와 형식을 우선합니다.
 - 규격이 중요한 물건은 도면이나 수치표부터 만듭니다. 외곽 치수, 바닥 또는 부착면, 축 중심, 잡는 높이, 좌우 대칭과 가동 여유를 기록합니다. 임의로 정한 수치는 가정으로 표시합니다. 이미지로부터 치수를 추론할 때 원근 왜곡을 고려합니다.
-- 고정된 소품은 기본적으로 메시 한 개에 묶습니다. 상대적으로 움직이는 부품은 실제 축에 원점을 둡니다. 같은 부품을 반복하면 메시 데이터를 공유합니다. 회전체의 홈과 림은 이어진 단면으로 만들고, 축과 덮개 사이에 의도하지 않은 틈이 없는지 확인합니다.
+- 먼저 가장 가까운 사용 거리와 비스듬한 시점에서 보이는 윤곽, 실제 틈, 접지, 그림자, 회전축을 정합니다. 각 디테일을 형상·노멀·색상과 거칠기 중 어디에서 표현할지 결정합니다. 기준은 [형상과 배치](references/authoring.md)의 ‘메시와 노멀 맵의 선택’을 따릅니다.
+- 같은 표면은 단면 사이의 정점과 모서리를 공유하게 만듭니다. 겹친 원통, 고리, 상자 사이의 내부 마개를 없애고 `lathe`, `loft`, `pipe`로 연결합니다. 재질만 바뀌는 위치는 면에 타일을 지정합니다. 연속된 같은 재질은 `join_uv=True`로 UV도 잇습니다.
+- 실제 조립선과 분리된 강체를 구분합니다. 함께 움직이는 부품은 한 오브젝트에 담을 수 있습니다. 따로 움직이는 부품은 축에 원점을 두고, 같은 부품은 메시 데이터를 공유합니다. 실제 틈과 가동 여유를 유지하고, 근접한 정점을 일괄 용접하지 않습니다.
+- 실루엣에 영향이 작은 홈·각인·매립 나사·얕은 장식은 해당 면의 노멀 맵으로 표현합니다. [전용 타일과 요철](references/materials.md)을 참고해 UV가 덮는 실제 길이를 지정합니다. 채색만 필요한 표식은 높이를 0으로 둡니다. 돌출부가 크게 보이거나 윤곽을 가르는 디테일은 형상을 유지합니다.
 - 세트를 요청받으면 큰 구조물, 기능을 드러내는 중간 크기 소품, 작은 흔적을 사용 위치별로 구성합니다. 색상 변형, 조합, 원본 모델의 수를 따로 집계합니다. 이동 통로, 설치면, 연장 모듈의 끝점이 맞는 배치 예시를 만듭니다.
 
 ## 제작
@@ -25,12 +28,13 @@ python "<skill>/scripts/make.py" --recipe "<recipe>.py" --validate-only
 blender --background --factory-startup -t 4 --python-exit-code 1 --python "<skill>/scripts/make.py" -- --recipe "<recipe>.py" --out "<new-output>" --size 4096
 ```
 
-첫 명령은 일반 Python 3.10 이상에서 형상과 치수를 점검합니다. 두 번째 명령은 Blender 4.5에서 실행합니다. Blender가 PATH에 없으면 설치된 실행 파일 경로를 사용합니다. 기본 예제는 `--recipe`를 생략해 실행합니다. 시안은 필요에 따라 `--size 1024` 또는 `--size 2048`, `--skip-render`로 비용을 줄입니다. 최종 해상도는 실제 용도와 텍셀 밀도에 맞춥니다.
+첫 명령은 일반 Python 3.10 이상에서 형상과 치수, 부품별 닫힌 셸과 열린 패치, 요철 타일을 점검합니다. 여러 셸이 한 표면을 이루면 접합부를 단면이나 와이어프레임으로 확인하고 겹친 부분부터 정리합니다. 두 번째 명령은 Blender 4.5에서 실행합니다. Blender가 PATH에 없으면 설치된 실행 파일 경로를 사용합니다. 기본 예제는 `--recipe`를 생략해 실행합니다. 시안은 필요에 따라 `--size 1024` 또는 `--size 2048`, `--skip-render`로 비용을 줄입니다. 최종 해상도는 실제 용도와 텍셀 밀도에 맞춥니다.
 
 4. Unity용 프리팹을 요청받은 경우 [URP 가져오기](references/unity.md)의 선택형 임포터를 사용합니다. 기존 프로젝트의 임포트 규칙이 있다면 그 규칙에 맞춥니다. 게임 로직, 충돌체, 실제 씬 배치는 요청 범위에 있을 때만 변경합니다.
 
 ## 검수와 전달
 
 - `index.html`에서 전체 윤곽과 재질을 확인합니다. 접지, 맞물림, 피벗, 음영이 의심되는 부분은 원본 형상이나 회전 테스트로 확인합니다. 벽걸이와 천장형은 실제 설치 방향에서도 봅니다.
+- 메시를 정리할 때는 같은 시점에서 외곽과 와이어프레임을 비교합니다. 노멀의 오목·볼록 방향을 비스듬한 조명으로 보고, 먼 거리에서 홈이 사라지거나 다른 면에 반복되는지 확인합니다. 변경한 형상, 노멀로 옮긴 부분, 삼각형 수와 내보낸 정점 수를 구분해 보고합니다. 반복 부품의 집계 기준도 밝힙니다.
 - 새 배치의 방향·치수·가동 여유를 확인합니다. Unity 확인이 필요하면 원본 FBX 연결, 재질, 노멀, 배치의 크기와 피벗을 검사합니다. 수정한 범위와 영향을 받는 결과만 다시 검사합니다.
 - 편집 원본, 내보낸 모델, 텍스처, 배치, 도감의 실제 경로와 사용법을 제공합니다. 적용 범위, 추정한 규격, 확인하지 못한 환경이나 기능을 구분해서 알립니다. 공개용 예제에는 모델 제작에 사용한 개별 프로젝트의 정보와 개인 경로를 넣지 않습니다.
