@@ -56,7 +56,7 @@ Prop-Maker로 인쇄 공방에 쓸 활자 운반 카트와 잉크 서랍장을 �
 | 실행 환경 | 결과 |
 |---|---|
 | Python 3.10 이상 | 치수와 연결 상태를 검증하거나, 원본 면과 조립 위치를 유지한 편집용 OBJ 및 기본색 MTL을 만듭니다. |
-| Blender 4.5 LTS | UV를 펼치고 면의 관통을 검사한 뒤 PBR 맵을 베이크해 완성본을 내보냅니다. Blender에 포함된 Python과 NumPy를 사용합니다. |
+| Blender 4.5 LTS / 5.2 LTS / 5.3 | UV를 펼치고 면의 관통을 검사한 뒤 PBR 맵을 베이크해 완성본을 내보냅니다. Blender에 포함된 Python과 NumPy를 사용합니다. |
 | Unity 6 URP | 필요하면 FBX와 재질을 참조하는 프리팹을 만듭니다. |
 
 ```sh

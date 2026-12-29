@@ -1,13 +1,19 @@
-"""Blender 4.5 background tests of native meshes and evaluated modifiers."""
+"""Blender 4.5+ background tests of native meshes and evaluated modifiers."""
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+import warnings
 
 import bpy
+import numpy as np
 
 sys.dont_write_bytecode = True
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"prop-maker"/"scripts"))
+import atlas
 from check_blend import audit
+import make
+import portraits
 
 
 class NativeTests(unittest.TestCase):
@@ -107,7 +113,8 @@ class NativeTests(unittest.TestCase):
         door.name = "Door"
         door.modifiers.new("Boards", "ARRAY").count = 3
         material = bpy.data.materials.new("Paint")
-        material.use_nodes = True
+        if bpy.app.version < (5, 0, 0):
+            material.use_nodes = True
         image = bpy.data.images.new("UnpackedImage", width=8, height=8)
         image.source = "FILE"
         image.filepath = "//missing/Panel_Color.png"
@@ -117,6 +124,20 @@ class NativeTests(unittest.TestCase):
             self.check(["Door"])
         for text in ("Block: 5", "Door: 3", "Panel_Color.png"):
             self.assertIn(text, str(caught.exception))
+
+    def test_material_and_backdrop_setup_emit_no_deprecation_warnings(self):
+        make.bpy = bpy
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Textures").mkdir()
+            atlas.write_packed("Check", np.full((8, 8, 10), 128, np.uint8), root)
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always", DeprecationWarning)
+                material = make.pbr("Check", root / "Textures")
+                portraits.panel((0, 0, 0), (0, 0, 1), 2, "Floor")
+        deprecations = [str(w.message) for w in caught if issubclass(w.category, DeprecationWarning)]
+        self.assertEqual(deprecations, [])
+        self.assertIsNotNone(material.node_tree)
 
 
 suite = unittest.defaultTestLoader.loadTestsFromTestCase(NativeTests)

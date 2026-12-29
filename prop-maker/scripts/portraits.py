@@ -42,7 +42,8 @@ def panel(location, normal, size, tint):
     if not material:
         color = (.116,.161,.184) if tint == "Floor" else (.083,.116,.133)
         material = bpy.data.materials.new(tint)
-        material.use_nodes = True
+        if bpy.app.version < (5, 0, 0):
+            material.use_nodes = True
         bsdf = material.node_tree.nodes["Principled BSDF"]
         bsdf.inputs["Base Color"].default_value = (*color,1)
         bsdf.inputs["Roughness"].default_value = .88
@@ -61,7 +62,8 @@ def render(objects, eye, row, output, samples):
     scene.view_settings.exposure = -1.19
     if not scene.world:
         scene.world = bpy.data.worlds.new("Studio")
-    scene.world.use_nodes = True
+    if bpy.app.version < (5, 0, 0):
+        scene.world.use_nodes = True
     bg = scene.world.node_tree.nodes["Background"]
     bg.inputs["Color"].default_value = (.66,.78,.99,1)
     bg.inputs["Strength"].default_value = .52

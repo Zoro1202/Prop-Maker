@@ -56,7 +56,7 @@ Ejecuta los comandos desde la raíz del repositorio. Si has descomprimido la hab
 | Entorno | Resultado |
 |---|---|
 | Python 3.10+ | Comprueba las dimensiones y la conectividad de la malla o exporta geometría OBJ editable con colores básicos en un archivo MTL. El borrador conserva las caras originales y la posición de las piezas en el conjunto. |
-| Blender 4.5 LTS | Despliega las UV, comprueba las intersecciones, hornea los mapas PBR y exporta el conjunto completo. Blender incluye Python y NumPy. |
+| Blender 4.5 LTS / 5.2 LTS / 5.3 | Despliega las UV, comprueba las intersecciones, hornea los mapas PBR y exporta el conjunto completo. Blender incluye Python y NumPy. |
 | Unity 6 con URP | Permite crear prefabs vinculados a los archivos FBX y los materiales exportados. |
 
 ```sh

@@ -4,7 +4,7 @@ Group props that share materials into a family. Give each surface a short, uniqu
 
 ## Bake a palette
 
-Use the Python and NumPy bundled with Blender 4.5. The examples assume that `scripts` is on the Python module search path. Procedural materials require no source images.
+Use the Python and NumPy bundled with Blender 4.5 or newer. The examples assume that `scripts` is on the Python module search path. Procedural materials require no source images.
 
 ```python
 from pathlib import Path

@@ -56,7 +56,7 @@ Run these commands from the repository root. In an extracted skill, start from t
 | Environment | Result |
 |---|---|
 | Python 3.10+ | Validate dimensions and connectivity, or export editable OBJ geometry with basic MTL colors. The draft preserves authored faces and assembled part positions. |
-| Blender 4.5 LTS | Unwrap UVs, check intersections, bake PBR maps and export the complete set. Blender includes Python and NumPy. |
+| Blender 4.5 LTS / 5.2 LTS / 5.3 | Unwrap UVs, check intersections, bake PBR maps and export the complete set. Blender includes Python and NumPy. |
 | Unity 6 with URP | Optionally turn exported FBX files and materials into linked prefabs. |
 
 ```sh

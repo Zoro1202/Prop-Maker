@@ -1,4 +1,4 @@
-"""Build a trusted recipe with Blender 4.5, or validate and draft using Python alone."""
+"""Build a trusted recipe with Blender 4.5+, or validate and draft using Python alone."""
 import argparse
 from contextlib import contextmanager
 import json
@@ -65,7 +65,8 @@ def world(point):
 
 def pbr(name, directory):
     material = bpy.data.materials.new("M_" + name)
-    material.use_nodes = True
+    if bpy.app.version < (5, 0, 0):
+        material.use_nodes = True
     material.use_backface_culling = True
     nodes = material.node_tree.nodes
     link = material.node_tree.links.new
@@ -156,10 +157,18 @@ def select(objects):
 
 @contextmanager
 def portable_fbx_paths():
-    # Blender 4.5 writes both a relative path and a second absolute copy even in
-    # RELATIVE mode. The temporary build folder is not part of a distributable FBX.
-    from io_scene_fbx import export_fbx_bin
-    original = export_fbx_bin._gen_vid_path
+    # Blender's Python FBX exporter writes both a relative path and a second
+    # absolute copy even in RELATIVE mode. The temporary build folder is not
+    # part of a distributable FBX.
+    try:
+        from io_scene_fbx import export_fbx_bin
+    except ImportError:
+        yield
+        return
+    original = getattr(export_fbx_bin, "_gen_vid_path", None)
+    if original is None:
+        yield
+        return
 
     def reference(image, scene_data):
         _, relative = original(image, scene_data)
