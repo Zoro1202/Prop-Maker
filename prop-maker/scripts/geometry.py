@@ -142,6 +142,7 @@ class Part:
     def __init__(self, name, pivot=ZERO):
         self.name=identifier(name)
         self.pivot=point(pivot)
+        self.joint=None
         self.verts=[]
         self.faces=[]
         self.mats=[]
@@ -390,7 +391,8 @@ class Prop(Part):
         self.view=unit(point(view))
         self.parts=[self]
 
-    def part(self,name,pivot,like=None):
+    def part(self,name,pivot,like=None,*,joint=None):
+        """Declare a moving rigid body. Instances inherit the source joint by default."""
         if any(p.name.casefold()==name.casefold() for p in self.parts):
             raise ValueError(f'Duplicate part {name} in {self.key}')
         if len(self.key)+len(name)>58:
@@ -403,6 +405,13 @@ class Prop(Part):
             obj.pivot=point(pivot)
         else:
             obj=Part(name,pivot)
+        if joint is not None:
+            if joint == "ball":
+                obj.joint={"type":"ball"}
+            elif isinstance(joint,(tuple,list)) and len(joint)==2 and joint[0] in ("rotate","slide"):
+                obj.joint={"type":joint[0],"axis":list(unit(point(joint[1])))}
+            else:
+                raise ValueError(f"{self.key}/{name}: use joint=('rotate', axis), ('slide', axis) or 'ball'")
         self.parts.append(obj)
         return obj
 
@@ -414,6 +423,8 @@ class Prop(Part):
                 raise ValueError(f'{self.key}/{obj.name} has no closed solid')
             counts=dict(shells=obj.components,patches=obj.patches,vertices=len(obj.verts),
                         triangles=sum(len(f)-2 for f in obj.faces))
+            if obj.joint:
+                counts["joint"]=obj.joint
             source=sources.setdefault(id(obj.verts),obj.name)
             if source!=obj.name:
                 counts["sharedWith"]=source
@@ -477,17 +488,23 @@ class Kit:
     def manifest(self,size):
         if not self.props:raise ValueError('No props in the recipe')
         if self.unwrap:
-            from surface import check_surface
+            from surface import check_edges, check_surface
             checked=set()
             for p in self.props.values():
                 for part in p.parts:
+                    name=f"{p.key}/{part.name}"
+                    if part is not p and not part.joint:
+                        raise ValueError(f"{name}: missing joint. Extend the body's open loops for fixed "
+                                         "features. Declare a joint only for independent motion.")
                     if id(part.verts) in checked:
                         continue
                     checked.add(id(part.verts))
-                    name=f"{p.key}/{part.name}"
                     if part.components!=1 or part.patches:
                         raise ValueError(f"{name}: build one closed shell before unwrapping")
                     check_surface(part.verts,part.faces,part.seams,name)
+                # Shared meshes can still collide when placed at different pivots.
+                check_edges((f"{p.key}/{part.name}", [add(v,part.pivot) for v in part.verts], part.faces)
+                            for part in p.parts)
         detailed={}
         for family,palette in self.palettes.items():
             detailed[family]=set()

@@ -386,12 +386,19 @@ def build(args):
     print("RECIPE", kit.slug, len(kit.props), "assets", len(kit.clusters), "layouts", flush=True)
     if args.validate_only:
         if kit.unwrap:
-            print("UV0: one closed shell per rigid part. Blender checks the packed islands during export.")
+            print("Checked joints, closed shells, 3D edge overlaps and T-junctions. Blender checks UV0 during export.")
+        else:
+            print("Legacy tile mode skips rigid-body and edge checks. Use Kit(..., unwrap=True) for new props.")
         for row in manifest["assets"]:
             tiles = ", ".join(row["normalDetails"]) or "-"
             print(row["id"], row["size"], row["triangles"], "triangles | detail tiles", tiles)
             for name, info in row["topology"].items():
                 source = " / shares " + info["sharedWith"] if "sharedWith" in info else ""
+                joint = info.get("joint")
+                if joint:
+                    source += f' / {joint["type"]} at {row["pivots"][name]}'
+                    if "axis" in joint:
+                        source += f' along {joint["axis"]}'
                 print(f'  {name}: {info["shells"]} closed shell(s), {info["patches"]} patches, '
                       f'{info["vertices"]} source vertices, {info["triangles"]} triangles{source}')
         return

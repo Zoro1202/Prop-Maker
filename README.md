@@ -88,6 +88,28 @@ The winding advances from the back of the spindle to the front. The hanging lead
 
 The catalog compares source and GLB vertex counts per part. UV and normal splits bring the reel from 668 source vertices to 973 exported vertices. Repeated wheels appear in each part row and share one mesh in the GLB.
 
+## Motion and edge flow
+
+If a prop could move and the brief leaves that open, the agent asks which parts should move before modeling. Specify a static prop, separate pivots or animation. The bundled exporter preserves pivots and stores the joint plan in the manifest. Animation requires a separate step.
+
+| Static flat-six engine | Section through one cylinder |
+|---|---|
+| ![Static flat-six engine](docs/FlatSix.png) | ![Section through one cylinder](docs/FinSection.png) |
+| The pulley and 36 cooling fins share one closed shell with the housing. | The orange line follows the cut through six fins. The turquoise edge marks the joint with the case. |
+
+The [flat-six recipe](prop-maker/assets/flat_six.py) expands four edges into eight on a flat flange. The same eight vertex paths continue through each fin. The bearing shares its last 16 vertices with the pulley. The model has 2,600 source vertices and 5,196 triangles.
+
+```sh
+python prop-maker/scripts/make.py --recipe prop-maker/assets/flat_six.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/flat_six.py --out ./flat-six --size 4096
+```
+
+For a Blender file made outside the recipe system, run the [mesh checker](prop-maker/scripts/check_blend.py) on one prop. List independently moving objects after `--moving` only when the design calls for them. The check covers the current pose.
+
+```sh
+blender --background --disable-autoexec ./flat-six/Blender/flat-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection FlatSix --body FlatSix
+```
+
 ## UVs for static props
 
 `Kit(..., unwrap=True)` checks that each rigid part forms one closed shell. Blender unwraps along authored seams, checks for flipped and overlapping islands, then transfers colors and normals to one UV0 channel.

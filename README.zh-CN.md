@@ -88,6 +88,28 @@ blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-m
 
 模型目录按部件对比原始模型和 GLB 的顶点数。导出时，顶点会在 UV 接缝和法线不连续处拆分，卷盘的顶点数因此从 668 增至 973。推车的四个车轮在表中各占一行，在 GLB 中共用同一份网格数据。
 
+## 活动部件和布线
+
+如果道具可能包含活动部件，而需求中没有说明用途，智能体会在建模前询问。请说明需要静态模型、为活动部件单独设置轴心，还是需要动画。内置导出工具会保留轴心并将关节信息写入清单。动画需要另外制作。
+
+| 静态水平对置六缸发动机 | 单个气缸的剖面 |
+|---|---|
+| ![静态水平对置六缸发动机](docs/FlatSix.png) | ![单个气缸的剖面](docs/FinSection.png) |
+| 皮带轮、36 片散热片和机体连成一个封闭的壳体。 | 橙线标出穿过 6 片散热片的剖面轮廓，青线标出与曲轴箱相接的位置。 |
+
+[发动机建模脚本](prop-maker/assets/flat_six.py)在平坦的法兰面上将 4 条边过渡到 8 条边。由 8 个顶点构成的截面从散热片根部延伸至外缘，再回到下一片的根部。轴承与皮带轮共用 16 个顶点。整个模型有 2,600 个原始顶点和 5,196 个三角形。
+
+```sh
+python prop-maker/scripts/make.py --recipe prop-maker/assets/flat_six.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/flat_six.py --out ./flat-six --size 4096
+```
+
+在 Blender 中直接制作的模型可用[网格检查工具](prop-maker/scripts/check_blend.py)逐件检查。只在 `--moving` 后列出需要独立运动的对象。工具会检查当前姿态。
+
+```sh
+blender --background --disable-autoexec ./flat-six/Blender/flat-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection FlatSix --body FlatSix
+```
+
 ## 静态道具的 UV
 
 `Kit(..., unwrap=True)` 会检查每个刚性部件是否构成单一闭合壳体。Blender 沿预先标记的接缝展开 UV，检查 UV 岛是否翻转或重叠，再将颜色和法线信息转移到同一个 UV0 通道。

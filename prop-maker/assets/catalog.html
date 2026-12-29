@@ -387,6 +387,11 @@ function meshInfo(a){
       const source=a.topology[p].sharedWith;
       if(source) grid.rows[i+1].cells[0].append(node("small",source+" 메시 공유"));
       const t=a.topology[p];
+      if(t.joint){
+        const motion={rotate:"회전축",slide:"이동축",ball:"볼 조인트"}[t.joint.type];
+        const axis=t.joint.axis?" ("+t.joint.axis.map(num).join(", ")+")":"";
+        if(motion) grid.rows[i+1].cells[0].append(node("small",motion+axis));
+      }
       if(!source && t.uvIslands) grid.rows[i+1].cells[0].append(node("small","UV 섬 "+num(t.uvIslands)+"개 · 심 모서리 "+num(t.seamEdges)+"개"));
     });
     scroll.append(grid);root.append(scroll);

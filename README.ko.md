@@ -88,6 +88,28 @@ Blender가 `PATH`에 없으면 실행 파일의 전체 경로를 사용합니다
 
 도감에서 부품별로 원본과 GLB의 정점 수를 비교할 수 있습니다. 예제 릴은 원본 정점 668개가 UV와 노멀 경계에서 나뉘어 GLB에 973개로 저장됩니다. 반복한 바퀴는 각 행에 표시되며 GLB에서 메시 하나를 공유합니다.
 
+## 가동 여부와 엣지 흐름
+
+움직일 수 있는 부품이 있는데 용도가 명확하지 않으면 에이전트가 제작 전에 먼저 묻습니다. 고정형인지, 가동부에 피벗만 필요한지, 동작 애니메이션까지 필요한지 알려 주세요. 기본 제작 도구는 피벗을 유지하고 가동부 정보를 명세에 기록합니다. 애니메이션은 별도로 제작합니다.
+
+| 고정형 수평대향 6기통 엔진 | 실린더 한 개의 단면 |
+|---|---|
+| ![고정형 수평대향 6기통 엔진](docs/FlatSix.png) | ![실린더 한 개의 단면](docs/FinSection.png) |
+| 풀리와 방열핀 36개가 몸통과 하나의 닫힌 셸을 이룹니다. | 주황색은 방열핀 6개를 지나는 절단선이고 청록색은 케이스와의 접합부입니다. |
+
+[엔진 제작 파일](prop-maker/assets/flat_six.py)에서는 평평한 플랜지에서 엣지 4개를 8개로 늘립니다. 정점 8개로 만든 단면이 각 핀의 뿌리부터 끝단을 거쳐 다음 핀까지 이어집니다. 풀리와 베어링은 정점 16개를 공유합니다. 전체 원본 정점은 2,600개, 삼각형은 5,196개입니다.
+
+```sh
+python prop-maker/scripts/make.py --recipe prop-maker/assets/flat_six.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/flat_six.py --out ./flat-six --size 4096
+```
+
+Blender에서 직접 만든 파일은 [메시 검사기](prop-maker/scripts/check_blend.py)로 소품 하나씩 확인할 수 있습니다. 따로 움직이기로 정한 오브젝트만 `--moving` 뒤에 적습니다. 검사는 현재 자세를 기준으로 합니다.
+
+```sh
+blender --background --disable-autoexec ./flat-six/Blender/flat-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection FlatSix --body FlatSix
+```
+
 ## 정적 소품의 UV
 
 `Kit(..., unwrap=True)`는 고정된 부품마다 닫힌 셸이 하나인지 확인합니다. Blender에서 심을 따라 펼치고 UV 섬의 뒤집힘과 겹침을 검사한 뒤 색상과 노멀을 UV0 한 채널로 옮깁니다.

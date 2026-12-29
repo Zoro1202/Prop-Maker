@@ -23,16 +23,22 @@ def _mark_defaults(mesh):
         raise ValueError(f"{mesh.name}: mark seams along the back and around the caps")
 
 
+def check_intersections(mesh):
+    """Reject intersections between triangles with no common index."""
+    mesh.calc_loop_triangles()
+    faces = [tuple(tri.vertices) for tri in mesh.loop_triangles]
+    tree = BVHTree.FromPolygons([v.co for v in mesh.vertices],faces,all_triangles=True)
+    for a,b in tree.overlap(tree):
+        if a<b and set(faces[a]).isdisjoint(faces[b]):
+            raise ValueError(f"{mesh.name}: self-intersection at triangles {a} and {b}")
+
+
 def unfold(meshes, size):
     """Unwrap unique data blocks together. Only a temporary layer holds source UVs."""
     objects = []
     bpy.ops.object.select_all(action="DESELECT")
     for mesh in meshes:
-        faces = [tuple(tri.vertices) for tri in mesh.loop_triangles]
-        tree = BVHTree.FromPolygons([v.co for v in mesh.vertices],faces,all_triangles=True)
-        for a,b in tree.overlap(tree):
-            if a<b and set(faces[a]).isdisjoint(faces[b]):
-                raise ValueError(f"{mesh.name}: self-intersection at triangles {a} and {b}")
+        check_intersections(mesh)
         _mark_defaults(mesh)
         mesh.uv_layers.active.name = "Source"
         mesh.uv_layers.new(name="UVMap",do_init=False)

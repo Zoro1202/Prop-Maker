@@ -88,6 +88,28 @@ El cable se enrolla desde la parte posterior del eje hacia la delantera. El tram
 
 El catálogo compara el número de vértices de cada pieza en el original y en el GLB. Las divisiones en las costuras UV y en los cambios de normal hacen que los 668 vértices originales del enrollacables se conviertan en 973 al exportar. Cada rueda ocupa una fila en la tabla de piezas y las cuatro comparten una sola malla en el GLB.
 
+## Piezas móviles y flujo de aristas
+
+Si hay piezas que podrían moverse y el encargo no especifica su función, el agente pregunta antes de modelar. Indica si necesitas un objeto estático, pivotes independientes o una animación. El exportador conserva los pivotes y guarda los datos de cada articulación en el manifiesto. La animación se prepara por separado.
+
+| Motor bóxer de seis cilindros estático | Sección de un cilindro |
+|---|---|
+| ![Motor bóxer de seis cilindros estático](docs/FlatSix.png) | ![Sección de un cilindro](docs/FinSection.png) |
+| La polea, las 36 aletas de refrigeración y el bloque forman una sola superficie cerrada. | La línea naranja sigue el perfil de corte de seis aletas. La turquesa marca la unión con el cárter. |
+
+La [receta del motor](prop-maker/assets/flat_six.py) pasa de cuatro a ocho aristas en la parte plana de la brida. La sección de ocho vértices recorre cada aleta desde la base hasta el borde y vuelve a la base de la siguiente. El cojinete y la polea comparten 16 vértices. El modelo tiene 2600 vértices de origen y 5196 triángulos.
+
+```sh
+python prop-maker/scripts/make.py --recipe prop-maker/assets/flat_six.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/flat_six.py --out ./flat-six --size 4096
+```
+
+Para revisar un archivo creado directamente en Blender, ejecuta el [verificador de mallas](prop-maker/scripts/check_blend.py) sobre un solo objeto de juego. Indica tras `--moving` únicamente las piezas que deban moverse de forma independiente. La revisión se aplica a la pose actual.
+
+```sh
+blender --background --disable-autoexec ./flat-six/Blender/flat-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection FlatSix --body FlatSix
+```
+
 ## Coordenadas UV de los objetos estáticos
 
 `Kit(..., unwrap=True)` comprueba que cada pieza rígida forme una única superficie cerrada. Blender despliega las UV por las costuras marcadas, comprueba si hay islas invertidas o superpuestas y transfiere los colores y las normales a un único canal UV0.

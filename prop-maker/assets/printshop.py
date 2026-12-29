@@ -55,9 +55,13 @@ def build():
 
 
 def cart(m):
+    # Plan the five rigid bodies before building the first surface.
+    wheel=m.part("WheelFL",(-.466,.183,-.435),joint=("rotate",X))
+    m.part("WheelFR",(.466,.183,-.435),like=wheel)
+    m.part("WheelRL",(-.466,.183,.435),like=wheel)
+    m.part("WheelRR",(.466,.183,.435),like=wheel)
     body(m)
     # Each tyre, recessed rim and hub is one continuous indexed shell. All four share data.
-    wheel=m.part("WheelFL",(-.466,.183,-.435))
     wheel.lathe((0,0,0),X,[
         (-.078,.033,"zinc"),(-.059,.043,"zinc"),(-.059,.062,"ochre"),(-.027,.073,"frame"),
         (-.027,.108,"enamel"),(-.052,.119,"enamel"),(-.053,.137,"zinc"),
@@ -69,6 +73,3 @@ def cart(m):
     for k in (0, 2, 3, 4, 6, 8, 9, 11, 13, 14, 15, 17):
         wheel.seam(range(k*20,(k+1)*20), closed=True)
     wheel.seam(range(10,18*20,20))
-    m.part("WheelFR",(.466,.183,-.435),like=wheel)
-    m.part("WheelRL",(-.466,.183,.435),like=wheel)
-    m.part("WheelRR",(.466,.183,.435),like=wheel)

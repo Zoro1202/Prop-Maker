@@ -1,4 +1,4 @@
 interface:
   display_name: "Prop-Maker"
   short_description: "Create 3D props, editable OBJ drafts and Blender assets"
-  default_prompt: "Use $prop-maker to design a wall-mounted cable reel with continuous edge loops and show its untextured silhouette."
+  default_prompt: "Use $prop-maker to model an air-cooled flat-six engine and show the finished wireframe."

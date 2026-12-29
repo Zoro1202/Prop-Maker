@@ -88,6 +88,28 @@ Blender が `PATH` に登録されていない場合は、実行ファイルの�
 
 カタログでは部品ごとに元のモデルと GLB の頂点数を比較できます。リールの頂点数は元のモデルで 668 ですが、UV や法線の境界で頂点が分かれるため、書き出した GLB では 973 になります。車輪は部品表に 1 つずつ表示されますが、GLB 内では同じメッシュを共有します。
 
+## 可動部とエッジの流れ
+
+動かせそうな部品があり、用途が決まっていない場合は、モデリングの前にエージェントが確認します。固定式、可動部のピボット設定、アニメーション付きのいずれかを指定してください。付属のエクスポーターはピボットを保持し、ジョイントの情報をマニフェストに記録します。アニメーションは別途作成します。
+
+| 固定式の水平対向6気筒エンジン | シリンダー1本の断面 |
+|---|---|
+| ![固定式の水平対向6気筒エンジン](docs/FlatSix.png) | ![シリンダー1本の断面](docs/FinSection.png) |
+| プーリーと36枚の冷却フィンは本体とつながり、1つの閉じたシェルを構成します。 | オレンジ色の線は6枚のフィンを通る切断面の輪郭、水色の線はケースとの接合部です。 |
+
+[エンジンのレシピ](prop-maker/assets/flat_six.py)では、平らなフランジでエッジを4本から8本に増やします。8頂点の断面を各フィンの根元から先端、次の根元までつなげます。軸受とプーリーは16頂点を共有します。モデル全体で元の頂点数は2,600、三角形数は5,196です。
+
+```sh
+python prop-maker/scripts/make.py --recipe prop-maker/assets/flat_six.py --validate-only
+blender --background --factory-startup -t 4 --python-exit-code 1 --python prop-maker/scripts/make.py -- --recipe prop-maker/assets/flat_six.py --out ./flat-six --size 4096
+```
+
+Blender で直接作成したファイルは、[メッシュ検査ツール](prop-maker/scripts/check_blend.py)でプロップごとに確認できます。独立して動かすオブジェクトだけを `--moving` の後に指定します。検査対象は現在の姿勢です。
+
+```sh
+blender --background --disable-autoexec ./flat-six/Blender/flat-six.blend --python-exit-code 1 --python prop-maker/scripts/check_blend.py -- --collection FlatSix --body FlatSix
+```
+
 ## 静的プロップの UV
 
 `Kit(..., unwrap=True)` を指定すると、一体で動く各部品がそれぞれ 1 つの閉じたシェルになっているかを検証します。Blender で指定したシームに沿って UV を展開し、アイランドの反転と重なりをチェックしてから、色と法線の情報を 1 つの UV チャンネル（UV0）に合わせて転写します。

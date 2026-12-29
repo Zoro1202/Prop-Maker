@@ -65,6 +65,9 @@ def _prepare(root, manifest):
                 if not stats:
                     continue
                 topology[part] = {k: stats[k] for k in ("shells", "patches", "triangles", "vertices")}
+                if "joint" in stats:
+                    joint = stats["joint"]
+                    topology[part]["joint"] = {k: joint[k] for k in ("type","axis") if k in joint}
                 if "glbVertices" in stats:
                     topology[part]["glbVertices"] = stats["glbVertices"]
                 if stats.get("sharedWith") in row["parts"]:
