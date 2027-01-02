@@ -114,7 +114,8 @@ def _clamp(s, back, front, sign):
         s.seam([back[inner],back[outer],front[outer],front[inner]],closed=True)
         for j,row in enumerate((back,front)):
             s.face([row[inner],row[outer],outside[j],inside[j]],"alloy")
-        top = panel_profile(s,inside+outside[::-1],radial,[(.0015,.0015,"polished")])
+        top = panel_profile(s,inside+outside[::-1],radial,[(.0015,.0015,"polished")],
+                            cuts=range(4),seam_end=False)
         s.face(top,"alloy")
 
         shaft = ring(side*.040*sin(tau/36),.0027,8)

@@ -84,9 +84,13 @@ The baker calculates slopes from the physical distance between pixels and combin
 
 Unwrapping splits the UVs along seams while keeping the mesh vertices intact. Blender uses a conformal unwrap to preserve angles. The build then straightens regular strips of quads using their physical edge lengths. If too few cuts leave faces overlapping or flipped, revise the seams on the affected geometry.
 
+Explicit seam paths take precedence. For an unmarked prism or chamfered box, the exporter looks for a closed band of rectangular sides. It opens the band on the underside or back and separates the two ends. A long band can split once more to preserve texel density. Other unmarked shapes use the angle between faces as a fallback.
+
 The build packs the unique meshes of each family into one atlas. It matches the average scale of the UV islands and rotates them to reduce wasted space. Four instances of the same mesh occupy a single set of islands. In `UV/<family>.svg`, colors identify individual meshes. `Manifest.json` records `uvArea` and `uvIslands` for the non-overlapping layout, counting each unique mesh once.
 
-For each triangle, the baker samples color, normal and mask data at the source UVs and transfers them to the new UVs. On rotated islands, it transforms normals from the source tangent and bitangent basis to the final basis to preserve their direction. The build removes the temporary UV layer and extends the island edges into neighbouring empty pixels. The exported material uses the model's first UV channel. After rebaking, replace the model and textures together.
+The baker samples four positions per output texel. Only samples covered by the mesh contribute to the result. It blends base color in linear light, rotates normals into the final tangent frame and normalizes their average. It then extends edge pixels into the empty padding and removes the temporary UV layer. The exported material uses UV0. After rebaking, replace the model and textures together.
+
+If edges look jagged, check the island widths at the intended texture size. A strip only one or two texels wide loses detail quickly in mipmaps. Keep a small bevel with a wide face, or continue a lengthwise cut through several rings as in the [pulley](../assets/flat_six.py). Recheck the packed layout for stretch and overlap. For a pattern that restarts at each ring, check the source UVs as well. `join_uv=True` on a pipe or lathe carries the pattern along a run of the same material.
 
 ## Source tiles and legacy recipes
 

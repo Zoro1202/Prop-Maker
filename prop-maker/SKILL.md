@@ -64,7 +64,7 @@ Compare the [compact flat-six](assets/flat_six.py) with the [air-cooled racing e
 ## Build
 
 1. Read [the modeling guide](references/authoring.md) and write a new recipe with `build()` returning `Kit(..., unwrap=True)`. Reserve `p.part("Pulley", pivot, joint=("rotate", Z))` for planned motion. Use `("slide", axis)` for translation or `"ball"` for a ball joint. Repeated moving parts can share data with `like=source`. Extend open boundaries with `Surface` as in the [cable reel](assets/printshop_reel.py). Use `lathe` or `pipe` for a complete simple profile. Leave the bundled examples intact.
-2. Mark seams on backs, undersides, inner edges, steps and caps. Open cylindrical strips along their length. Follow the [materials guide](references/materials.md) for procedural or external PBR inputs. Unwrap without overlaps and bake to one shared UV0 atlas.
+2. Keep narrow bevels and small steps attached to a wider face. Start a round strip with one lengthwise seam on the back or underside. Add cuts at caps, large changes in radius or where stretch and packing require them. Avoid cutting every facet or ring. Follow the [materials guide](references/materials.md) for procedural or external PBR inputs. Unwrap without overlaps and bake to one shared UV0 atlas.
 3. Substitute the actual paths below. Review external recipes before running them because they execute Python. Choose a new output folder for every export. Omit `--recipe` to use the print studio example.
 
 ```sh
@@ -91,7 +91,7 @@ blender --background --disable-autoexec "<portal>.blend" --python-exit-code 1 --
 - State which patterns you used and which dimensions or boundaries changed. Match the relevant checks in the library. When auditing an existing file, preserve it, report disconnected shells within each object and identify missing images. Distinguish measured faults from choices that depend on use.
 - Report planned and actual meshes, shells per mesh and any unverified motion. Both paths test 3D edge overlap in the assembled pose. Joint metadata describes pivots and axes. If the user asks for animation, create and verify it separately in the requested format. The bundled exporter produces static geometry.
 - Inspect the actual output. Use `index.html` for full builds. Check pivots, contact, clearance, shading and the intended orientation of wall and ceiling mounts.
-- Check linked selection in Blender and inspect `UV/` for distortion, excess splits, padding and scale. Check normal direction across seams and color bleed. Keep authored seams in the editable source.
+- Check linked selection in Blender and inspect `UV/` for distortion, excess splits, padding and scale. At the target resolution, look for isolated faces and strips only a few texels wide. Join them to a neighbouring surface where possible, then recheck overlap, normal direction and color bleed. Keep authored seams in the editable source.
 - For optimization, compare clay views and wireframes at matching angles and scale. Check cable spacing, intersections and tangential release. Report triangles, source vertices and exported vertex counts separately. Explain how instances are counted.
 - When Unity verification is needed, check the FBX reference, materials, normals, scale and pivots. Retest only affected results.
 - Provide actual paths to the recipe and available models, maps, layouts and catalog. State assumptions and verification gaps. Keep private project names and personal paths out of public examples.

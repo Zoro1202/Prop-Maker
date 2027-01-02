@@ -130,7 +130,7 @@ def output(s, cap):
     rim = _turn(s,root,fine,[
         (.241,.078,"steel",False),(.247,.096,"cast",True),
         (.249,lobes,"cast",False),(.264,lobes,"cast",False),
-        (.266,(.111,.111,.101,.101),"silver",True)],cuts=(0,8,16,24))
+        (.266,(.111,.111,.101,.101),"silver",True)],cuts=(0,16))
     throat = _ring(s,.266,.091,fine)
     s.bridge(rim,throat,"alloy",skip=range(0,32,4))
     for i in range(2,32,8):
@@ -143,7 +143,7 @@ def output(s, cap):
     outer = _turn(s,throat,fine,[
         (.256,.091,"shadow",False),(.256,.087,"dark",True),
         (.276,.087,"steel",False),(.279,.084,"polished",True),
-        (.279,.065,"silver",True),(.275,.062,"steel",True)],cuts=(0,8,16,24))
+        (.279,.065,"silver",True),(.275,.062,"steel",True)],cuts=(0,16))
     angles = fine[::2]
     inner = _ring(s,.275,.038,angles)
     for i in range(8):

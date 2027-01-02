@@ -32,7 +32,6 @@ def _profile(s, rim, center, angles, steps, *, cuts=(0,)):
         if split:
             s.seam(end,closed=True)
         rim = end
-    s.seam(rim,closed=True)
     return rim
 
 
@@ -61,8 +60,6 @@ def _belt_wrap(s, rim, center, radius, angles, k, upper):
         s.face([back[a],back[b],outer[j+1],outer[j]],"rubber")
         s.face([outer[j],outer[j+1],lip[j+1],lip[j]],"belt",smooth=True)
         s.face([lip[j],lip[j+1],front[b],front[a]],"rubber")
-    s.seam(outer)
-    s.seam(lip)
     sockets = []
     for i in (0,k):
         j = contact.index(i)
@@ -160,7 +157,7 @@ def _crank(s, panel):
         (.265,.029,"dark",True),(.277,.029,"steel",False),
         (.279,.064,"black",True),(.281,.075,"steel",False),
         (.284,.076,"polished",False),(.286,.076,"alloy",False),
-        (.289,LOWER,"shadow",True)])
+        (.289,LOWER,"shadow",False)])
     rim,ports=_belt_wrap(s,rim,CRANK,LOWER,angles,k,False)
     rim=_profile(s,rim,CRANK,angles,[
         (.307,LOWER,"shadow",False),(.309,.075,"steel",False),
@@ -205,7 +202,8 @@ def _impeller(s, rim):
                 section.append((r*cos(theta),FAN+r*sin(theta),-depth))
             end=s.loop(section)
             s.bridge(root,end,"silver",smooth=True)
-            for j in (0,1,3,4):
+            # Each thin edge stays with a broad blade face.
+            for j in (0,3):
                 s.seam([root[j],end[j]])
             root=end
         s.seam(root,closed=True)
@@ -234,7 +232,7 @@ def _fan(s, aperture):
         (.238,.140,"polished",False),(.239,.138,"black",True),
         (.255,.138,"red",False),(.259,.142,"shadow",False),
         (.266,.144,"rail",False),(.270,.142,"rail",False),
-        (.272,.141,"steel",True)],cuts=(0,11,22,33))
+        (.272,.141,"steel",True)],cuts=(0,22))
     # Flat lands keep the eight small nuts independent of the curved wall.
     inside=_ring(s,FAN,.272,.127,angles)
     stations=(4,10,16,21,26,32,38,43)
@@ -247,13 +245,13 @@ def _fan(s, aperture):
         (.202,.123,"shadow",False),(.194,.119,"dark",True),
         (.194,.096,"dark",False),(.197,.093,"black",True),
         (.197,.069,"dark",False),(.202,.065,"shadow",False),
-        (.202,.056,"black",True)],cuts=(0,11,22,33))
+        (.202,.056,"black",True)],cuts=(0,22))
     rim=_impeller(s,rim[-2:]+rim[:-2])
     angles,k=_angles(44)
     rim=_profile(s,rim,FAN,angles,[
         (.279,.028,"bronze",False),(.280,.040,"gold",True),
         (.283,.043,"alloy",False),(.286,.043,"polished",False),
-        (.289,UPPER,"shadow",True)])
+        (.289,UPPER,"shadow",False)])
     rim,ports=_belt_wrap(s,rim,FAN,UPPER,angles,k,True)
     rim=_profile(s,rim,FAN,angles,[
         (.307,UPPER,"shadow",False),(.309,.043,"gold",False),
@@ -271,7 +269,5 @@ def drive(s, panel, base):
     mouth,packs,regulator=cowl(s,base)
     high=_fan(s,mouth)
     for a,b in zip(low,high):
-        s.bridge(a,b,["rubber","belt","rubber","rubber"])
-        for i in range(4):
-            s.seam([a[i],b[i]])
+        s.bridge(a,b,["rubber","belt","rubber","rubber"],cut=0)
     return packs,regulator

@@ -91,7 +91,7 @@ def _barrel(s, block, head, sign, z):
     outer=[(sign*.104,CRANK+.067*sin(a),z+.066*cos(a))
            for a in ((i-4.5)*tau/16 for i in range(16))]
     rim=fin_stack(s,root,outer,(sign,0,0),count=8,lead=.0085,pitch=.0108,thickness=.0038,
-                  core="shadow",shoulder="alloy",edge="finEdge",cuts=(0,4,8,12))
+                  core="shadow",shoulder="alloy",edge="finEdge")
     s.bridge(rim,end,"shadow",cut=0,smooth=True)
 
 

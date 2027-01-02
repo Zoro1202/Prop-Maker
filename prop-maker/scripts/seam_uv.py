@@ -8,9 +8,71 @@ from mathutils.bvhtree import BVHTree
 from strip_uv import straighten
 
 
+def _prism_cuts(mesh):
+    """Find a closed belt of rectangular sides, including chamfered box sides."""
+    points = [v.co for v in mesh.vertices]
+    # Blender stores float32 positions. Subtracting two translated vertices
+    # can lose appreciable precision relative to a millimetre-wide chamfer.
+    tolerance = 1e-6*max((p.length for p in points), default=0.)
+    across = defaultdict(list)
+    for face in mesh.polygons:
+        if face.loop_total != 4:
+            continue
+        a,b,c,d = (points[i] for i in face.vertices)
+        u,v = b-a,d-a
+        if (u-(c-d)).length > tolerance or abs(u.dot(v)) > tolerance*(u.length+v.length):
+            continue
+        edges = [mesh.loops[i].edge_index for i in face.loop_indices]
+        for i,e in enumerate(edges):
+            across[e].append((edges[(i+2)%4], face.index, edges[i-1], edges[(i+1)%4]))
+
+    def span(e):
+        a,b = mesh.edges[e].vertices
+        return points[b]-points[a]
+
+    def underside(e):
+        a,b = mesh.edges[e].vertices
+        centre = points[a]+points[b]
+        return centre.z, centre.y, centre.x
+
+    # A box admits three directions. Wrap it along its longest dimension.
+    for start in sorted(across, key=lambda e: span(e).length, reverse=True):
+        if start not in across:
+            continue
+        rails, sides, rims = [], set(), set()
+        edge = start
+        while edge in across:
+            links = across.pop(edge)
+            if len(links) != 2:
+                break
+            rails.append(edge)
+            edge, face, a, b = next(link for link in links if link[1] not in sides)
+            sides.add(face)
+            rims.update((a,b))
+        if edge != start or len(rails) < 3:
+            continue
+        # Reject partial belts on stepped or more complex bodies.
+        axis = span(start).normalized()
+        if any(abs(f.normal.dot(axis)) < .5 for f in mesh.polygons if f.index not in sides):
+            continue
+        # A very long strip (e.g. all four walls of a cube) limits the
+        # texel density of the entire atlas. Split it once on the far side.
+        perimeter = sum(span(i).length for i in rims)/2
+        opening = min(rails, key=underside)
+        rims.add(opening)
+        if perimeter > 2.5*span(start).length:
+            rims.add(rails[(rails.index(opening)+len(rails)//2)%len(rails)])
+        return rims
+
+
 def _mark_defaults(mesh):
     """Fallback for simple primitives. Explicit seam paths always take precedence."""
     if any(e.use_seam for e in mesh.edges):
+        return
+    cuts = _prism_cuts(mesh)
+    if cuts:
+        for i in cuts:
+            mesh.edges[i].use_seam = True
         return
     normals = defaultdict(list)
     for poly in mesh.polygons:

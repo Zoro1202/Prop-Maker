@@ -79,6 +79,8 @@ s.face(pane, "pane")
 
 Each step adds four vertices and four quads. Check a section through the recess. The [fixed sash](../assets/sash.py) uses opaque panes. If the user needs a view through the window, continue the inner loop to the interior wall and plan the glazing separately.
 
+For a shallow raised rib, use `cuts=(0,1,2,3), seam_end=False` and close the returned loop with `s.face`. Each side unfolds from the top face, so the bevels and crest share one island. See the [cast ribs](../assets/boxer_hardware.py). The default `seam_end=True` separates the end loop for a deeper recess or a separate panel.
+
 ### wound_lead
 
 Measure the radius to the centre of the cable. Use decreasing, unwrapped angles in radians, increasing depth and a multiple of four stations per revolution. The existing ring at `start` is omitted. The final sample follows the release tangent. Sweep the same open ring through every sample, using the seam flag for cross cuts. Match the drum's subdivision angles and leave space for the cable radius on both flanges. Inspect side gaps, the inlet elbow and the loose end. Preserve the turns in geometry whenever their depth or occlusion is visible.

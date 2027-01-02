@@ -88,18 +88,20 @@ def _crank(s, panel):
 
     rim = circle(.304,.095)
     transition_2to1(s,panel,rim,"cast")
-    for d,r,m in [
-        (.314,.095,"alloy"),(.322,.087,"cast"),(.322,.051,"cast"),
-        (.327,.051,"edgeTrim"),(.327,.026,"shadow"),
-        (.339,.026,"shadow"),(.339,.085,"shadow"),(.345,.085,"edgeTrim"),
-        (.349,.075,"shadow"),(.363,.075,"dark"),(.367,.085,"shadow"),
-        (.373,.085,"edgeTrim"),(.373,.070,"shadow"),(.366,.063,"cast"),
-        (.366,.032,"cast"),(.377,.032,"bronze"),(.377,.021,"bronze"),
-        (.385,.021,"edgeTrim")
+    # Keep rolled edges together. Split at large changes of radius and the hub.
+    for d,r,m,cut in [
+        (.314,.095,"alloy",False),(.322,.087,"cast",False),(.322,.051,"cast",True),
+        (.327,.051,"edgeTrim",False),(.327,.026,"shadow",False),
+        (.339,.026,"shadow",True),(.339,.085,"shadow",True),(.345,.085,"edgeTrim",False),
+        (.349,.075,"shadow",False),(.363,.075,"dark",False),(.367,.085,"shadow",False),
+        (.373,.085,"edgeTrim",False),(.373,.070,"shadow",True),(.366,.063,"cast",False),
+        (.366,.032,"cast",True),(.377,.032,"bronze",False),(.377,.021,"bronze",False),
+        (.385,.021,"edgeTrim",True)
     ]:
         nxt = circle(d,r)
         s.bridge(rim,nxt,m,cut=0,smooth=True,uv=(0,1))
-        s.seam(nxt,closed=True)
+        if cut:
+            s.seam(nxt,closed=True)
         rim = nxt
     s.face(rim, "hub")
 

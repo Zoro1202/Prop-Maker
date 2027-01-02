@@ -105,14 +105,15 @@ def fin_stack(s, root, outer, axis, *, count, lead, pitch, thickness, core, shou
     return rim
 
 
-def panel_profile(s, root, axis, steps, *, cuts=(0,)):
+def panel_profile(s, root, axis, steps, *, cuts=(0,), seam_end=True):
     """Extend a rectangular opening through a trim, bevel or recess.
 
     Give the four existing corners in order and an outward normal. Each step
     is (inset, depth, material) in metres relative to the original rectangle.
     Positive depth projects outward. Negative depth recesses the panel.
     Split long UV strips at the specified corners. Continue the returned
-    four indices or make a face to close the recess.
+    four indices or make a face to close the recess. For a shallow capped
+    bevel, cut the four corners and set seam_end=False to keep one island.
     """
     if len(root)!=4:
         raise ValueError("Use a four-corner rectangle")
@@ -144,7 +145,8 @@ def panel_profile(s, root, axis, steps, *, cuts=(0,)):
         for i in cuts:
             s.seam([rim[i],nxt[i]])
         rim = nxt
-    s.seam(rim,closed=True)
+    if seam_end:
+        s.seam(rim,closed=True)
     return rim
 
 

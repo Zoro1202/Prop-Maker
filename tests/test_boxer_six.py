@@ -44,10 +44,20 @@ class BoxerSixTests(unittest.TestCase):
             for a,b in zip(normals,normals[1:]+normals[:1]):
                 self.assertGreater(dot(a,b),0,face)
 
+    def test_narrow_ribs_and_belt_faces_are_not_isolated_uv_islands(self):
+        for material in ("finEdge", "belt"):
+            with self.subTest(material=material):
+                faces = [f for f,m in zip(self.body.faces,self.body.mats) if m==material]
+                self.assertTrue(faces)
+                for f in faces:
+                    edges = {tuple(sorted(e)) for e in zip(f,f[1:]+f[:1])}
+                    self.assertTrue(edges - self.body.seams, f)
+
     def test_six_cylinders_have_matching_intakes_and_fins(self):
         centers = {(side,round(i*PITCH+side*STAGGER,5))
                    for side in (-1,1) for i in (-1,0,1)}
         throats, exhausts, fins = Counter(), Counter(), Counter()
+        openings = defaultdict(set)
         for face,mat in zip(self.body.faces,self.body.mats):
             if mat not in ("dark","finEdge"):
                 continue
@@ -61,14 +71,17 @@ class BoxerSixTests(unittest.TestCase):
                     exhausts[side] += 1
             if mat=="finEdge" and .105<abs(x)<.2:
                 # The side walls of each fin must share both shoulder edges.
-                edges = [self.neighbors[tuple(sorted((a,b)))]
-                         for a,b in zip(face,face[1:]+face[:1])]
-                self.assertEqual(sum("alloy" in pair for pair in edges),2)
+                edges = [tuple(sorted(e)) for e in zip(face,face[1:]+face[:1])]
+                self.assertEqual(sum("alloy" in self.neighbors[e] for e in edges),2)
                 station = round((z-side*STAGGER)/PITCH)*PITCH+side*STAGGER
-                fins[side,round(station,5),round(abs(x),6)] += 1
+                fin = side,round(station,5),round(abs(x),6)
+                fins[fin] += 1
+                openings[fin].update(e for e in edges if e in self.body.seams
+                                     and self.neighbors[e]==["finEdge","finEdge"])
         self.assertEqual(throats, {c:1 for c in centers})
         self.assertEqual(exhausts, {-1:1,1:1})
         self.assertEqual(set(fins.values()), {16})
+        self.assertEqual({len(cuts) for cuts in openings.values()}, {1})
         self.assertEqual(Counter((s,z) for s,z,x in fins), {c:8 for c in centers})
 
     def test_fan_blades_clear_the_housing(self):

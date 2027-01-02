@@ -80,7 +80,7 @@ def ribs(s, cell, normal, mat, count):
             right.append(s.vert(sub(mix(b,c,t),inset)))
         s.face([*prev,right[-2],left[-2]],mat)
         port = [left[-2],right[-2],right[-1],left[-1]]
-        crest = panel_profile(s,port,normal,[(.0015,.0045,mat)],cuts=(0,2))
+        crest = panel_profile(s,port,normal,[(.0015,.0045,mat)],cuts=range(4),seam_end=False)
         s.face(crest,"finEdge")
         prev = [left[-1],right[-1]]
     s.face([*prev,cell[2],cell[3]],mat)

@@ -291,13 +291,14 @@ def return_lines(s, pad, rails):
     s.seam(pad,closed=True)
     rim = ring(.209,.014)
     transition_2to1(s,pad,rim,"red")
-    for z,r,mat in (
-        (.214,.014,"steel"),(.219,.023,"alloy"),(.221,.029,"rail"),
-        (.225,.031,"steel"),(.229,.029,"rail"),(.253,.029,"rail"),
-        (.255,.031,"steel"),(.258,.031,"gold"),(.260,.029,"bronze"),
-        (.260,.026,"steel"),(.266,.022,"black"),(.267,.016,"rail"),
-        (.267,.012,"gold"),(.274,.012,"brass"),(.275,.010,"gold"),
-        (.275,.006,"steel"),(.273,.006,"black")):
+    # Several shoulders share the same depth. Cut only the outer return.
+    for z,r,mat,cut in (
+        (.214,.014,"steel",False),(.219,.023,"alloy",False),(.221,.029,"rail",True),
+        (.225,.031,"steel",False),(.229,.029,"rail",True),(.253,.029,"rail",True),
+        (.255,.031,"steel",False),(.258,.031,"gold",False),(.260,.029,"bronze",True),
+        (.260,.026,"steel",False),(.266,.022,"black",False),(.267,.016,"rail",True),
+        (.267,.012,"gold",False),(.274,.012,"brass",False),(.275,.010,"gold",True),
+        (.275,.006,"steel",False),(.273,.006,"black",True)):
         nxt = ring(z,r)
         split = z==.253
         s.bridge(rim,nxt,mat,cut=0,skip=(2,6) if split else ())
@@ -317,10 +318,9 @@ def return_lines(s, pad, rails):
                 hose(s,tip,end,[
                     (point(.107,.354,.241),point(.158,.349,.236),point(.224,.360,.254),7),
                     (point(.281,.370,.270),point(.324,.370,.290),None,9)],.0068,"lead")
-        if z in (.221,.229,.253,.260,.267,.275):
+        if cut:
             s.seam(nxt,closed=True)
         rim = nxt
-    s.seam(rim,closed=True)
     s.face(rim,"dark")
 
 
